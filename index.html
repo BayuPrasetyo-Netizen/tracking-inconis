@@ -75,7 +75,7 @@
             <div class="text-center mb-5">
                 <i class="fa-solid fa-user-shield text-4xl text-indigo-600 mb-3"></i>
                 <h2 class="text-xl font-bold text-slate-800" id="authModalTitle">Masuk Akun</h2>
-                <p class="text-xs text-slate-500 mt-1" id="authModalSubtitle">Login dengan akun terdaftar atau ajukan akun baru</p>
+                <p class="text-xs text-slate-500 mt-1" id="authModalSubtitle">Login dengan akun terdaftar atau PIN Admin</p>
             </div>
 
             <!-- Tab Switcher -->
@@ -100,7 +100,7 @@
                 </div>
             </div>
 
-            <!-- FORM DAFTAR / REQUEST AKUN (STATUS PENDING MENUNGGU APPROVAL ADMIN) -->
+            <!-- FORM DAFTAR / REQUEST AKUN -->
             <div id="registerFormBox" class="space-y-3 hidden">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Lengkap</label>
@@ -268,6 +268,26 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- MATRIKS VENDOR × BULAN + TOTAL (PO BELUM DIBAYAR / NOT PAID DARI DUE DATE KOLOM H) -->
+                    <div id="unpaidMonthlySection" class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/60">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                    <i class="fa-solid fa-table-cells text-sky-600"></i>
+                                    <span>Rekap PO Belum Dibayar (NOT PAID) — Vendor & Bulan</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Sumber: Sheet Payment berdasarkan <b>Due Date (Kolom H)</b>, <b>Total Currency Signed (Kolom I)</b> &amp; <b>STATUS (Kolom J)</b> &middot; <span class="text-sky-700 font-semibold">Klik angka / Vendor / Bulan untuk melihat rincian</span></p>
+                            </div>
+                            <span id="totalUnpaidPoBadge" class="text-xs font-bold bg-rose-50 text-rose-700 px-3.5 py-1.5 rounded-xl border border-rose-200 self-start sm:self-auto">
+                                Total: 0 PO Belum Bayar
+                            </span>
+                        </div>
+                        
+                        <div id="unpaidMatrixContainer" class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <p class="text-xs text-slate-400 text-center py-6">Memuat data pembayaran...</p>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- VIEW 2: PEMBAYARAN -->
@@ -276,25 +296,26 @@
                         <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between">
                             <div>
                                 <h2 class="font-bold text-base sm:text-lg text-slate-800"><i class="fa-solid fa-file-invoice-dollar text-teal-600 mr-2"></i>Data Pembayaran & Billing</h2>
-                                <p class="text-xs text-slate-500 mt-0.5">Sinkronisasi langsung dari Sheet Pembayaran</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Sinkronisasi langsung dari Sheet Payment</p>
                             </div>
                             <button onclick="loadPembayaranData()" class="bg-teal-600 hover:bg-teal-700 text-white px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition">
                                 <i class="fa-solid fa-rotate mr-1.5"></i> Refresh
                             </button>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse min-w-[600px]">
+                            <table class="w-full text-left border-collapse min-w-[700px]">
                                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider">
                                     <tr>
                                         <th class="py-4 px-5">No PR</th>
                                         <th class="py-4 px-5">No PO</th>
                                         <th class="py-4 px-5">Vendor</th>
-                                        <th class="py-4 px-5">Billing Status</th>
+                                        <th class="py-4 px-5">Due Date</th>
+                                        <th class="py-4 px-5 text-right">Total Currency</th>
                                         <th class="py-4 px-5">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody id="pembayaranTableBody" class="divide-y divide-slate-100 text-sm bg-white">
-                                    <tr><td colspan="5" class="py-8 text-center text-slate-400">Tekan Refresh untuk memuat data pembayaran.</td></tr>
+                                    <tr><td colspan="6" class="py-8 text-center text-slate-400">Tekan Refresh untuk memuat data pembayaran.</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -430,19 +451,49 @@
         </div>
     </div>
 
+    <!-- MODAL RINCIAN BERJENJANG (BULAN DUE DATE -> VENDOR -> ITEM/PR/PO) -->
+    <div id="unpaidDrilldownModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-white">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg text-slate-800" id="drilldownTitle">Rincian PO Belum Dibayar</h3>
+                    <p class="text-xs text-slate-500 mt-0.5" id="drilldownSubtitle">Klik baris Bulan atau Vendor untuk expand/collapse rincian</p>
+                </div>
+                <button onclick="closeDrilldownModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto flex-grow bg-slate-50/60">
+                <div class="overflow-x-auto border border-slate-300 rounded-xl bg-white shadow-sm">
+                    <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[540px]">
+                        <thead class="bg-sky-700 text-white text-[11px] uppercase">
+                            <tr>
+                                <th class="py-3 px-4 font-bold border-r border-sky-600">Bulan (Due Date) / Vendor / Rincian</th>
+                                <th class="py-3 px-4 font-bold text-right border-r border-sky-600 w-32">Jumlah Bill</th>
+                                <th class="py-3 px-4 font-bold text-right w-44">Total Currency</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drilldownTreeBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-100 bg-white flex justify-end">
+                <button onclick="closeDrilldownModal()" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-semibold transition shadow-sm">Tutup</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL CEK STATUS -->
     <div id="checkModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-white">
                 <div class="flex items-center space-x-2">
                     <i class="fa-solid fa-clipboard-check text-teal-600 text-xl"></i>
-                    <h3 class="font-bold text-lg text-slate-800">Cek Status PR / PO (Sheet Pembayaran)</h3>
+                    <h3 class="font-bold text-lg text-slate-800">Cek Status PR / PO (Sheet Payment)</h3>
                 </div>
                 <button onclick="closeCheckModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
             <div class="p-6 overflow-y-auto flex-grow bg-slate-50 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 flex flex-col space-y-4">
+                <div class="lg:col-span-4 flex flex-col space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Daftar Pencarian:</label>
                         <p class="text-[11px] text-slate-400 mb-2">Paste daftar PR/PO dari Excel. Pisahkan dengan Enter atau Koma.</p>
@@ -453,24 +504,25 @@
                     </button>
                 </div>
 
-                <div class="lg:col-span-7 flex flex-col">
+                <div class="lg:col-span-8 flex flex-col">
                     <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Hasil Pencarian:</label>
                     <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex-grow">
                         <div class="overflow-x-auto max-h-[350px]">
-                            <table class="w-full text-left text-sm">
+                            <table class="w-full text-left text-sm min-w-[650px]">
                                 <thead class="bg-slate-100 border-b border-slate-200 text-[11px] text-slate-500 uppercase sticky top-0">
                                     <tr>
                                         <th class="py-3 px-3">Pencarian Anda</th>
                                         <th class="py-3 px-3">No PR</th>
                                         <th class="py-3 px-3">No PO</th>
                                         <th class="py-3 px-3">Vendor</th>
-                                        <th class="py-3 px-3">Billing</th>
+                                        <th class="py-3 px-3">Due Date</th>
+                                        <th class="py-3 px-3 text-right">Total Currency</th>
                                         <th class="py-3 px-3">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody id="checkResultBody" class="divide-y divide-slate-100">
                                     <tr>
-                                        <td colspan="6" class="py-8 text-center text-slate-400 text-xs">Belum ada pencarian. Masukkan nomor di sebelah kiri.</td>
+                                        <td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada pencarian. Masukkan nomor di sebelah kiri.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -532,7 +584,7 @@
         </div>
     </div>
 
-    <!-- MODAL INPUT BARANG (PARTIAL RECEIVING & NOTE SUDAH LENGKAP) -->
+    <!-- MODAL INPUT BARANG -->
     <div id="inputModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-white">
@@ -548,7 +600,6 @@
                     <button onclick="searchPO()" id="btnCariPO" class="bg-indigo-600 text-white px-6 rounded-xl font-bold hover:bg-indigo-700 transition whitespace-nowrap">Cari</button>
                 </div>
 
-                <!-- BANNER INFO JIKA SEMUA ITEM DALAM PO SUDAH LENGKAP -->
                 <div id="poCompleteBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3 text-emerald-800">
                     <i class="fa-solid fa-circle-check text-2xl text-emerald-600"></i>
                     <div>
@@ -557,7 +608,6 @@
                     </div>
                 </div>
 
-                <!-- TABEL DAFTAR ITEM PO -->
                 <div id="poItemsContainer" class="hidden bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
@@ -575,7 +625,6 @@
                     </div>
                 </div>
 
-                <!-- FORM TANGGAL & TOMBOL SIMPAN (MUNCUL HANYA JIKA MASIH ADA SISA BARANG) -->
                 <div id="receiveInputContainer" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Datang</label>
@@ -658,6 +707,7 @@
         const API_URL = "https://script.google.com/macros/s/AKfycbwdYiUtCH2f3zRyxoMH-0Q433MeK4AR_IvRnRlPTNGRbJu6SsGHUgIhiyWr1OMCJLKXeg/exec";
         
         let rawData = [];      
+        let rawPaymentData = [];
         let paymentMap = {}; 
         let groupedData = {};  
         let allVendors = new Set();
@@ -668,6 +718,462 @@
         let isLoggedIn = false;
         let currentUser = null;
         let activeUploadPO = "";
+
+        // State khusus matriks NOT PAID (berdasarkan Due Date Kolom H & STATUS Kolom J)
+        let unpaidRecords = [];
+        let unpaidMonthList = [];
+        let drilldownFilter = { monthKey: null, vendorName: null };
+        let collapsedMonths = new Set();
+        let collapsedVendors = new Set();
+
+        const BULAN_PENDEK = [
+            "", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+            "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+        ];
+        const BULAN_PANJANG = [
+            "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+        const NAMA_BULAN_ALIAS = {
+            "JAN": 1, "JANUARI": 1, "JANUARY": 1,
+            "FEB": 2, "FEBRUARI": 2, "FEBRUARY": 2,
+            "MAR": 3, "MARET": 3, "MARCH": 3,
+            "APR": 4, "APRIL": 4,
+            "MEI": 5, "MAY": 5,
+            "JUN": 6, "JUNI": 6, "JUNE": 6,
+            "JUL": 7, "JULI": 7, "JULY": 7,
+            "AGU": 8, "AGS": 8, "AGUSTUS": 8, "AUGUST": 8,
+            "SEP": 9, "SEPT": 9, "SEPTEMBER": 9,
+            "OKT": 10, "OCT": 10, "OKTOBER": 10, "OCTOBER": 10,
+            "NOV": 11, "NOVEMBER": 11,
+            "DES": 12, "DEC": 12, "DESEMBER": 12, "DECEMBER": 12
+        };
+
+        // --- AMBIL DUE DATE (KOLOM H) ---
+        function getDueDateFromPaymentRow(p) {
+            if (!p) return "";
+            if (Array.isArray(p)) {
+                return p[7] !== undefined && p[7] !== null ? String(p[7]).trim() : "";
+            }
+            return p.duedate !== undefined && p.duedate !== null ? String(p.duedate).trim() : "";
+        }
+
+        // --- EKSTRAK BULAN & TAHUN DARI DUE DATE (KOLOM H) ---
+        function parseMonthFromDueDate(dueStr) {
+            if (!dueStr) return null;
+            const clean = String(dueStr).trim();
+            if (!clean || clean === "-") return null;
+
+            const dmyMatch = clean.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+            if (dmyMatch) {
+                let mm = parseInt(dmyMatch[2], 10);
+                let yy = parseInt(dmyMatch[3], 10);
+                if (mm >= 1 && mm <= 12) {
+                    const fullYear = yy < 100 ? 2000 + yy : yy;
+                    return {
+                        sortKey: `${fullYear}-${String(mm).padStart(2, '0')}`,
+                        shortLabel: `${BULAN_PENDEK[mm]} ${fullYear}`,
+                        fullLabel: `${BULAN_PANJANG[mm]} ${fullYear}`
+                    };
+                }
+            }
+
+            const ymdMatch = clean.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+            if (ymdMatch) {
+                const fullYear = parseInt(ymdMatch[1], 10);
+                const mm = parseInt(ymdMatch[2], 10);
+                if (mm >= 1 && mm <= 12) {
+                    return {
+                        sortKey: `${fullYear}-${String(mm).padStart(2, '0')}`,
+                        shortLabel: `${BULAN_PENDEK[mm]} ${fullYear}`,
+                        fullLabel: `${BULAN_PANJANG[mm]} ${fullYear}`
+                    };
+                }
+            }
+
+            const upper = clean.toUpperCase();
+            const yearMatch = upper.match(/\b(20\d{2}|\d{2})\b/);
+            for (const [alias, monthNum] of Object.entries(NAMA_BULAN_ALIAS)) {
+                const re = new RegExp(`\\b${alias}\\b`, 'i');
+                if (re.test(upper)) {
+                    let fullYear = new Date().getFullYear();
+                    if (yearMatch) {
+                        const yVal = parseInt(yearMatch[1], 10);
+                        fullYear = yVal < 100 ? 2000 + yVal : yVal;
+                    }
+                    return {
+                        sortKey: `${fullYear}-${String(monthNum).padStart(2, '0')}`,
+                        shortLabel: `${BULAN_PENDEK[monthNum]} ${fullYear}`,
+                        fullLabel: `${BULAN_PANJANG[monthNum]} ${fullYear}`
+                    };
+                }
+            }
+
+            const parsedDate = new Date(clean);
+            if (!isNaN(parsedDate.getTime())) {
+                const fullYear = parsedDate.getFullYear();
+                const mm = parsedDate.getMonth() + 1;
+                if (fullYear >= 2000 && fullYear <= 2100 && mm >= 1 && mm <= 12) {
+                    return {
+                        sortKey: `${fullYear}-${String(mm).padStart(2, '0')}`,
+                        shortLabel: `${BULAN_PENDEK[mm]} ${fullYear}`,
+                        fullLabel: `${BULAN_PANJANG[mm]} ${fullYear}`
+                    };
+                }
+            }
+
+            return null;
+        }
+
+        // --- CEK STATUS NOT PAID (KOLOM J) ---
+        function isNotPaidStatus(statusVal) {
+            const s = String(statusVal || "").toUpperCase().trim();
+            return s === "NOT PAID" || s.includes("NOT PAID");
+        }
+
+        function isRowPaid(statusStr) {
+            if (!statusStr) return false;
+            const s = String(statusStr).toUpperCase().trim();
+            if (!s || isNotPaidStatus(s)) return false;
+            return /\bPAID\b|\bLUNAS\b|\bCLOSE\b|\bCLOSED\b|\bDONE\b|\bSELESAI\b/.test(s);
+        }
+
+        function formatRupiah(num) {
+            const val = Number(num) || 0;
+            return val.toLocaleString('id-ID');
+        }
+
+        // Format currency dengan aturan masking ***** bila belum login
+        function formatCurrencyDisplay(num, showZeroAsDash = false) {
+            if (!isLoggedIn) {
+                return "*****";
+            }
+            const val = Number(num) || 0;
+            if (showZeroAsDash && val === 0) return "-";
+            return formatRupiah(val);
+        }
+
+        // --- BANGUN DATA NOT PAID (KOLOM J = NOT PAID) & RENDER MATRIKS ---
+        function renderUnpaidMatrix() {
+            const section = document.getElementById('unpaidMonthlySection');
+            const container = document.getElementById('unpaidMatrixContainer');
+            const totalBadge = document.getElementById('totalUnpaidPoBadge');
+
+            section.classList.remove('hidden');
+
+            unpaidRecords = [];
+            const monthMap = new Map();
+
+            const prToVendor = {};
+            const poToVendor = {};
+            Object.entries(groupedData).forEach(([poKey, g]) => {
+                if (g.vendor && g.vendor !== "-") {
+                    poToVendor[poKey.trim().toUpperCase()] = g.vendor;
+                    if (g.noPR && g.noPR !== "-") {
+                        prToVendor[String(g.noPR).trim().toUpperCase()] = g.vendor;
+                    }
+                }
+            });
+
+            if (Array.isArray(rawPaymentData)) {
+                rawPaymentData.forEach((p, idx) => {
+                    const rowStatus = String(p.status || p.billing || "").trim();
+                    if (!isNotPaidStatus(rowStatus)) return;
+
+                    const poNum = String(p.po || "").trim();
+                    const prNum = String(p.pr || "").trim();
+                    const billNum = String(p.number || "").trim();
+
+                    let rawVendor = String(p.vendor || "").trim();
+                    if (!rawVendor || rawVendor === "-") {
+                        rawVendor = poToVendor[poNum.toUpperCase()] || prToVendor[prNum.toUpperCase()] || "-";
+                    }
+                    const vendorName = normalizeVendorName(rawVendor);
+
+                    const dueDateRaw = getDueDateFromPaymentRow(p);
+                    const parsedMonth = parseMonthFromDueDate(dueDateRaw);
+                    const monthKey = parsedMonth ? parsedMonth.sortKey : "9999-99";
+                    const shortLabel = parsedMonth ? parsedMonth.shortLabel : (dueDateRaw || "TANPA DUE DATE");
+                    const fullLabel = parsedMonth ? parsedMonth.fullLabel : (dueDateRaw || "Tanpa Due Date");
+
+                    if (!monthMap.has(monthKey)) {
+                        monthMap.set(monthKey, { key: monthKey, shortLabel, fullLabel });
+                    }
+
+                    const poGroup = groupedData[poNum] || groupedData[poNum.toUpperCase()];
+                    const firstItemName = poGroup?.items?.[0]?.item || "";
+                    const refDoc = poNum && poNum !== "-" ? poNum : (prNum && prNum !== "-" ? prNum : (billNum || `Baris #${idx + 1}`));
+                    const detailLabel = firstItemName
+                        ? `${firstItemName} (${prNum && prNum !== '-' ? prNum + ' / ' : ''}${refDoc})`
+                        : (prNum && prNum !== '-' && poNum && poNum !== '-' ? `${prNum} — ${poNum}` : refDoc);
+
+                    unpaidRecords.push({
+                        pr: prNum || "-",
+                        po: poNum || "-",
+                        vendor: vendorName,
+                        billing: rowStatus,
+                        status: rowStatus,
+                        dueDate: dueDateRaw || "-",
+                        monthKey: monthKey,
+                        monthShort: shortLabel,
+                        monthFull: fullLabel,
+                        detailLabel: detailLabel,
+                        amount: parseFloat(p.nilai) || 0
+                    });
+                });
+            }
+
+            unpaidMonthList = Array.from(monthMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+            const grandTotalAmount = unpaidRecords.reduce((s, r) => s + (r.amount || 0), 0);
+            const grandTotalAmountText = formatCurrencyDisplay(grandTotalAmount, false);
+            totalBadge.innerText = `Total: ${unpaidRecords.length} PO Belum Bayar (${grandTotalAmountText})`;
+
+            if (unpaidRecords.length === 0) {
+                container.innerHTML = `<div class="py-8 text-center text-xs text-emerald-700 font-semibold bg-emerald-50/60"><i class="fa-solid fa-circle-check mr-1.5"></i>Tidak ada baris berstatus NOT PAID di Kolom J.</div>`;
+                return;
+            }
+
+            const vendorSet = new Set(unpaidRecords.map(r => r.vendor));
+            const sortedVendors = Array.from(vendorSet).sort((a, b) => a.localeCompare(b));
+
+            const matrixCounts = {};
+            const matrixAmounts = {};
+            const monthTotals = {};
+            const monthAmountTotals = {};
+
+            unpaidMonthList.forEach(m => {
+                monthTotals[m.key] = 0;
+                monthAmountTotals[m.key] = 0;
+            });
+
+            sortedVendors.forEach(v => {
+                matrixCounts[v] = {};
+                matrixAmounts[v] = {};
+                unpaidMonthList.forEach(m => {
+                    matrixCounts[v][m.key] = 0;
+                    matrixAmounts[v][m.key] = 0;
+                });
+            });
+
+            unpaidRecords.forEach(r => {
+                matrixCounts[r.vendor][r.monthKey] = (matrixCounts[r.vendor][r.monthKey] || 0) + 1;
+                matrixAmounts[r.vendor][r.monthKey] = (matrixAmounts[r.vendor][r.monthKey] || 0) + (r.amount || 0);
+                monthTotals[r.monthKey] = (monthTotals[r.monthKey] || 0) + 1;
+                monthAmountTotals[r.monthKey] = (monthAmountTotals[r.monthKey] || 0) + (r.amount || 0);
+            });
+
+            let headerCells = unpaidMonthList.map(m => `
+                <th onclick="openDrilldownModal('${m.key}', null)" title="Klik untuk melihat rincian Due Date ${m.fullLabel}" class="py-3 px-3 font-bold text-center border-r border-sky-600 cursor-pointer hover:bg-sky-800 transition whitespace-nowrap">
+                    ${m.shortLabel}
+                </th>
+            `).join('');
+
+            let bodyRows = sortedVendors.map(v => {
+                const vendorTotal = unpaidMonthList.reduce((sum, m) => sum + (matrixCounts[v][m.key] || 0), 0);
+                const vendorAmountTotal = unpaidMonthList.reduce((sum, m) => sum + (matrixAmounts[v][m.key] || 0), 0);
+                const safeVendor = v.replace(/'/g, "\\'");
+
+                let cells = unpaidMonthList.map(m => {
+                    const cnt = matrixCounts[v][m.key] || 0;
+                    const amt = matrixAmounts[v][m.key] || 0;
+                    if (cnt > 0) {
+                        const amtText = formatCurrencyDisplay(amt, false);
+                        return `
+                            <td onclick="openDrilldownModal('${m.key}', '${safeVendor}')" title="Klik untuk melihat rincian ${v} (${m.fullLabel})" class="py-2.5 px-3 text-center border-r border-slate-200 bg-sky-50/50 hover:bg-sky-100 cursor-pointer transition align-middle">
+                                <div class="font-bold text-sky-700 text-sm leading-tight">${cnt}</div>
+                                <div class="text-[11px] font-semibold text-slate-600 mt-0.5 leading-tight">${amtText}</div>
+                            </td>
+                        `;
+                    }
+                    return `<td class="py-3 px-3 text-center border-r border-slate-200 text-slate-300">-</td>`;
+                }).join('');
+
+                const vendorAmtText = formatCurrencyDisplay(vendorAmountTotal, false);
+
+                return `
+                    <tr class="hover:bg-slate-50/80 border-b border-slate-200 transition">
+                        <td onclick="openDrilldownModal(null, '${safeVendor}')" title="Klik untuk melihat rincian semua bulan vendor ${v}" class="py-3 px-4 font-semibold text-slate-800 border-r border-slate-200 cursor-pointer hover:text-sky-700 hover:underline sticky left-0 bg-white z-10">
+                            ${v}
+                        </td>
+                        ${cells}
+                        <td onclick="openDrilldownModal(null, '${safeVendor}')" title="Klik untuk melihat rincian ${v}" class="py-2.5 px-4 text-center bg-slate-100/80 hover:bg-sky-100 cursor-pointer transition align-middle">
+                            <div class="font-extrabold text-slate-900 text-sm leading-tight">${vendorTotal}</div>
+                            <div class="text-[11px] font-bold text-slate-600 mt-0.5 leading-tight">${vendorAmtText}</div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            let footerCells = unpaidMonthList.map(m => {
+                const mTot = monthTotals[m.key] || 0;
+                const mAmt = monthAmountTotals[m.key] || 0;
+                const mAmtText = formatCurrencyDisplay(mAmt, false);
+                return `
+                    <td onclick="openDrilldownModal('${m.key}', null)" title="Klik untuk melihat rincian ${m.fullLabel}" class="py-2.5 px-3 text-center border-r border-slate-300 bg-sky-100/80 hover:bg-sky-200/70 cursor-pointer transition align-middle">
+                        <div class="font-extrabold text-slate-900 text-sm leading-tight">${mTot}</div>
+                        <div class="text-[11px] font-bold text-slate-700 mt-0.5 leading-tight">${mAmtText}</div>
+                    </td>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[600px]">
+                    <thead class="bg-sky-700 text-white text-[11px] uppercase">
+                        <tr>
+                            <th class="py-3 px-4 font-bold border-r border-sky-600 sticky left-0 bg-sky-700 z-10 min-w-[210px]">Vendor</th>
+                            ${headerCells}
+                            <th class="py-3 px-4 font-bold text-center bg-sky-800 whitespace-nowrap w-28">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white">
+                        ${bodyRows}
+                        <tr class="bg-sky-50 border-t-2 border-slate-300 font-extrabold">
+                            <td onclick="openDrilldownModal(null, null)" title="Klik untuk melihat seluruh rincian NOT PAID" class="py-3 px-4 text-slate-900 border-r border-slate-300 cursor-pointer hover:text-sky-700 sticky left-0 bg-sky-50 z-10">
+                                Total
+                            </td>
+                            ${footerCells}
+                            <td onclick="openDrilldownModal(null, null)" title="Klik untuk melihat seluruh rincian NOT PAID" class="py-2.5 px-4 text-center bg-rose-50 hover:bg-rose-100 cursor-pointer transition align-middle">
+                                <div class="font-extrabold text-rose-700 text-sm leading-tight">${unpaidRecords.length}</div>
+                                <div class="text-[11px] font-bold text-rose-800 mt-0.5 leading-tight">${grandTotalAmountText}</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // --- MODAL RINCIAN BERJENJANG (BULAN DUE DATE -> VENDOR -> ITEM/PR/PO) ---
+        function openDrilldownModal(monthKey, vendorName) {
+            drilldownFilter = { monthKey, vendorName };
+            collapsedMonths.clear();
+            collapsedVendors.clear();
+
+            const monthObj = monthKey ? unpaidMonthList.find(m => m.key === monthKey) : null;
+            let titleText = "Rincian PO Belum Dibayar (NOT PAID)";
+            if (monthObj && vendorName) {
+                titleText = `${vendorName} — Due Date ${monthObj.fullLabel}`;
+            } else if (monthObj) {
+                titleText = `Rincian Due Date ${monthObj.fullLabel}`;
+            } else if (vendorName) {
+                titleText = `Rincian Vendor: ${vendorName}`;
+            }
+
+            document.getElementById('drilldownTitle').innerText = titleText;
+            document.getElementById('drilldownSubtitle').innerText = isLoggedIn
+                ? "Struktur berjenjang: Bulan (Due Date) → Vendor → Rincian"
+                : "Struktur berjenjang: Bulan (Due Date) → Vendor → Rincian (Total Currency disembunyikan: ***** sebelum login)";
+            renderDrilldownTree();
+            document.getElementById('unpaidDrilldownModal').classList.remove('hidden');
+        }
+
+        function closeDrilldownModal() {
+            document.getElementById('unpaidDrilldownModal').classList.add('hidden');
+        }
+
+        function toggleDrillMonth(mKey) {
+            if (collapsedMonths.has(mKey)) collapsedMonths.delete(mKey);
+            else collapsedMonths.add(mKey);
+            renderDrilldownTree();
+        }
+
+        function toggleDrillVendor(vKey) {
+            if (collapsedVendors.has(vKey)) collapsedVendors.delete(vKey);
+            else collapsedVendors.add(vKey);
+            renderDrilldownTree();
+        }
+
+        function renderDrilldownTree() {
+            const tbody = document.getElementById('drilldownTreeBody');
+            const filtered = unpaidRecords.filter(r => {
+                const okMonth = !drilldownFilter.monthKey || r.monthKey === drilldownFilter.monthKey;
+                const okVendor = !drilldownFilter.vendorName || r.vendor === drilldownFilter.vendorName;
+                return okMonth && okVendor;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-400 text-xs">Tidak ada rincian pada filter ini.</td></tr>`;
+                return;
+            }
+
+            const tree = new Map();
+            filtered.forEach(r => {
+                if (!tree.has(r.monthKey)) {
+                    tree.set(r.monthKey, {
+                        key: r.monthKey,
+                        label: r.monthShort,
+                        count: 0,
+                        amount: 0,
+                        vendors: new Map()
+                    });
+                }
+                const mNode = tree.get(r.monthKey);
+                mNode.count += 1;
+                mNode.amount += r.amount;
+
+                if (!mNode.vendors.has(r.vendor)) {
+                    mNode.vendors.set(r.vendor, {
+                        name: r.vendor,
+                        count: 0,
+                        amount: 0,
+                        rows: []
+                    });
+                }
+                const vNode = mNode.vendors.get(r.vendor);
+                vNode.count += 1;
+                vNode.amount += r.amount;
+                vNode.rows.push(r);
+            });
+
+            let html = "";
+            const sortedMonths = Array.from(tree.values()).sort((a, b) => a.key.localeCompare(b.key));
+
+            sortedMonths.forEach(mNode => {
+                const isMonthCollapsed = collapsedMonths.has(mNode.key);
+                const mIcon = isMonthCollapsed ? '<i class="fa-regular fa-plus-square text-slate-500 mr-2"></i>' : '<i class="fa-regular fa-minus-square text-slate-600 mr-2"></i>';
+
+                html += `
+                    <tr onclick="toggleDrillMonth('${mNode.key}')" class="bg-sky-100/80 hover:bg-sky-100 cursor-pointer font-extrabold text-slate-900 border-b border-slate-300">
+                        <td class="py-2.5 px-4 border-r border-slate-200">${mIcon}${mNode.label}</td>
+                        <td class="py-2.5 px-4 text-right border-r border-slate-200">${mNode.count}</td>
+                        <td class="py-2.5 px-4 text-right">${formatCurrencyDisplay(mNode.amount, true)}</td>
+                    </tr>
+                `;
+
+                if (!isMonthCollapsed) {
+                    const sortedV = Array.from(mNode.vendors.values()).sort((a, b) => a.name.localeCompare(b.name));
+                    sortedV.forEach(vNode => {
+                        const vCollapseId = `${mNode.key}__${vNode.name}`;
+                        const isVendorCollapsed = collapsedVendors.has(vCollapseId);
+                        const vIcon = isVendorCollapsed ? '<i class="fa-regular fa-plus-square text-slate-400 mr-2"></i>' : '<i class="fa-regular fa-minus-square text-slate-500 mr-2"></i>';
+                        const safeVId = vCollapseId.replace(/'/g, "\\'");
+
+                        html += `
+                            <tr onclick="toggleDrillVendor('${safeVId}')" class="bg-white hover:bg-slate-50 cursor-pointer font-bold text-slate-800 border-b border-slate-200">
+                                <td class="py-2 pl-8 pr-4 border-r border-slate-200">${vIcon}${vNode.name}</td>
+                                <td class="py-2 px-4 text-right border-r border-slate-200">${vNode.count}</td>
+                                <td class="py-2 px-4 text-right">${formatCurrencyDisplay(vNode.amount, true)}</td>
+                            </tr>
+                        `;
+
+                        if (!isVendorCollapsed) {
+                            vNode.rows.forEach(item => {
+                                html += `
+                                    <tr class="bg-slate-50/40 text-slate-600 border-b border-slate-100 text-xs">
+                                        <td class="py-2 pl-14 pr-4 border-r border-slate-200 font-medium">
+                                            ${item.detailLabel} <span class="ml-1.5 text-[10px] text-slate-400">(Due: ${item.dueDate})</span> <span class="ml-1 text-[10px] px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">${item.billing}</span>
+                                        </td>
+                                        <td class="py-2 px-4 text-right border-r border-slate-200">1</td>
+                                        <td class="py-2 px-4 text-right">${formatCurrencyDisplay(item.amount, true)}</td>
+                                    </tr>
+                                `;
+                            });
+                        }
+                    });
+                }
+            });
+
+            tbody.innerHTML = html;
+        }
 
         // --- FITUR EXPORT EXCEL (MENDETAIL PER ITEM) ---
         function exportToExcel() {
@@ -762,6 +1268,7 @@
                 document.getElementById('navMonitoring').classList.add('active');
                 document.getElementById('pageTitle').innerText = "Dashboard Monitoring Vendor";
                 renderMonitoringAnalytics();
+                renderUnpaidMatrix();
             } else if (viewName === 'pembayaran') {
                 document.getElementById('viewPembayaran').classList.remove('hidden');
                 document.getElementById('navPembayaran').classList.add('active');
@@ -779,31 +1286,36 @@
 
         async function loadPembayaranData() {
             const tbody = document.getElementById('pembayaranTableBody');
-            tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-teal-600 font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat data dari Sheet Pembayaran...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-teal-600 font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat data dari Sheet Payment...</td></tr>`;
             try {
                 const response = await fetch(`${API_URL}?sheet=pembayaran`);
                 const data = await response.json();
+                rawPaymentData = Array.isArray(data) ? data : [];
+                renderUnpaidMatrix();
+
                 tbody.innerHTML = "";
-                if (data.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada data pembayaran.</td></tr>`;
+                if (rawPaymentData.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data pembayaran.</td></tr>`;
                     return;
                 }
-                data.forEach(p => {
-                    let billingText = isLoggedIn ? (p.billing || '-') : '******';
+                rawPaymentData.forEach(p => {
+                    let dueText = isLoggedIn ? (p.duedate || '-') : '*****';
+                    let currText = formatCurrencyDisplay(p.nilai, true);
                     let tr = document.createElement('tr');
                     tr.className = "hover:bg-slate-50 border-b border-slate-100";
                     tr.innerHTML = `
                         <td class="py-3 px-5 text-indigo-600 font-semibold">${p.pr || '-'}</td>
                         <td class="py-3 px-5 text-indigo-600 font-semibold">${p.po || '-'}</td>
                         <td class="py-3 px-5 text-slate-700">${p.vendor || '-'}</td>
-                        <td class="py-3 px-5 text-slate-600 font-medium">${billingText}</td>
-                        <td class="py-3 px-5 text-slate-700">${p.status || '-'}</td>
+                        <td class="py-3 px-5 text-slate-600 font-medium">${dueText}</td>
+                        <td class="py-3 px-5 text-right font-bold text-slate-800">${currText}</td>
+                        <td class="py-3 px-5 text-slate-700 font-semibold">${p.status || '-'}</td>
                     `;
                     tbody.appendChild(tr);
                 });
             } catch (err) {
                 console.error(err);
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-rose-500">Gagal memuat data pembayaran.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-rose-500">Gagal memuat data pembayaran.</td></tr>`;
             }
         }
 
@@ -829,8 +1341,7 @@
         }
 
         function isBillingPaid(billingText) {
-            if (!billingText || billingText === "-") return false;
-            return /bayar|lunas|paid|done|ok|selesai|close/i.test(billingText);
+            return isRowPaid(billingText);
         }
 
         function formatTanggal(tgl) {
@@ -844,7 +1355,7 @@
         function openCheckModal() {
             document.getElementById('checkModal').classList.remove('hidden');
             document.getElementById('checkInputArea').value = '';
-            document.getElementById('checkResultBody').innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Belum ada pencarian. Masukkan nomor di sebelah kiri.</td></tr>`;
+            document.getElementById('checkResultBody').innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada pencarian. Masukkan nomor di sebelah kiri.</td></tr>`;
         }
         function closeCheckModal() { document.getElementById('checkModal').classList.add('hidden'); }
 
@@ -854,7 +1365,7 @@
 
             const queries = rawText.split(/[\n,]+/).map(q => q.trim()).filter(q => q.length > 0);
             const tbody = document.getElementById('checkResultBody');
-            tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-teal-600 text-xs font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memeriksa data ke Sheet Pembayaran...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-teal-600 text-xs font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memeriksa data ke Sheet Payment...</td></tr>`;
 
             try {
                 const response = await fetch(`${API_URL}?sheet=pembayaran`);
@@ -867,26 +1378,28 @@
                     tr.className = "hover:bg-slate-50 border-b border-slate-100 text-xs";
                     
                     if (match) {
-                        let billingCell = isLoggedIn ? `<td class="py-3 px-3 text-slate-600 font-semibold">${match.billing || '-'}</td>` : `<td class="py-3 px-3 text-slate-400 italic">******</td>`;
+                        let dueCell = isLoggedIn ? `<td class="py-3 px-3 text-slate-600 font-semibold">${match.duedate || '-'}</td>` : `<td class="py-3 px-3 text-slate-400 font-semibold">*****</td>`;
+                        let currCell = `<td class="py-3 px-3 text-right font-bold text-slate-800">${formatCurrencyDisplay(match.nilai, true)}</td>`;
                         tr.innerHTML = `
                             <td class="py-3 px-3 font-semibold text-slate-800">${q}</td>
                             <td class="py-3 px-3 text-indigo-600 font-medium">${match.pr || '-'}</td>
                             <td class="py-3 px-3 text-indigo-600 font-medium">${match.po || '-'}</td>
                             <td class="py-3 px-3 text-slate-700">${match.vendor || '-'}</td>
-                            ${billingCell}
-                            <td class="py-3 px-3 text-slate-700 font-medium">${match.status || '-'}</td>
+                            ${dueCell}
+                            ${currCell}
+                            <td class="py-3 px-3 text-slate-700 font-semibold">${match.status || '-'}</td>
                         `;
                     } else {
                         tr.innerHTML = `
                             <td class="py-3 px-3 font-semibold text-slate-800">${q}</td>
-                            <td colspan="5" class="py-3 px-3 text-rose-500 font-medium italic">Tidak ditemukan di Sheet Pembayaran</td>
+                            <td colspan="6" class="py-3 px-3 text-rose-500 font-medium italic">Tidak ditemukan di Sheet Payment</td>
                         `;
                     }
                     tbody.appendChild(tr);
                 });
             } catch (err) {
                 console.error(err);
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-rose-500 text-xs">Gagal mengambil data dari server.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-500 text-xs">Gagal mengambil data dari server.</td></tr>`;
             }
         }
 
@@ -1006,6 +1519,11 @@
             document.getElementById('statsGrid').className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 transition-all";
             document.querySelectorAll('.billing-option').forEach(el => el.classList.remove('hidden'));
 
+            renderUnpaidMatrix();
+            if (!document.getElementById('unpaidDrilldownModal').classList.contains('hidden')) {
+                renderDrilldownTree();
+            }
+
             if (!document.getElementById('viewPembayaran').classList.contains('hidden')) {
                 loadPembayaranData();
             }
@@ -1017,7 +1535,6 @@
             const inputUser = document.getElementById('loginUsername').value.trim();
             const inputPass = document.getElementById('pinInput').value.trim();
 
-            // Fallback PIN Admin lama
             if ((inputUser === '12345' && !inputPass) || (inputPass === '12345' && !inputUser)) {
                 applyLoggedInUI({ nama: 'Admin', username: 'admin', role: 'ADMIN' });
                 alert('Berhasil Login sebagai Admin!');
@@ -1070,6 +1587,11 @@
             document.getElementById('billingStatCard').classList.add('hidden');
             document.getElementById('statsGrid').className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 transition-all";
             document.querySelectorAll('.billing-option').forEach(el => el.classList.add('hidden'));
+
+            renderUnpaidMatrix();
+            if (!document.getElementById('unpaidDrilldownModal').classList.contains('hidden')) {
+                renderDrilldownTree();
+            }
             
             if (currentFilterStatus.includes('BILLING')) filterByStatus('ALL');
             
@@ -1466,15 +1988,14 @@
                 ]);
                 rawData = await resPO.json();
                 const payData = await resPay.json();
+                rawPaymentData = Array.isArray(payData) ? payData : [];
 
                 paymentMap = {};
-                if (Array.isArray(payData)) {
-                    payData.forEach(p => {
-                        if (p.po) {
-                            paymentMap[p.po.trim().toUpperCase()] = `${p.billing || ''} ${p.status || ''}`.trim();
-                        }
-                    });
-                }
+                rawPaymentData.forEach(p => {
+                    if (p.po) {
+                        paymentMap[p.po.trim().toUpperCase()] = `${p.billing || ''} ${p.status || ''}`.trim();
+                    }
+                });
 
                 processAndRenderData();
             } catch (error) {
@@ -1558,6 +2079,7 @@
 
             renderTable();
             renderMonitoringAnalytics();
+            renderUnpaidMatrix();
         }
 
         function renderMonitoringAnalytics() {
