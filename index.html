@@ -16,7 +16,7 @@
 
         window.addEventListener('load', () => {
             setTimeout(() => {
-                document.getElementById('loadingOverlay').classList.add('hidden-loader');
+                document.getElementById('loadingOverlay')?.classList.add('hidden-loader');
             }, 1500);
         });
     </script>
@@ -158,28 +158,28 @@
             </div>
 
             <div class="flex-grow py-6 px-4 space-y-1 overflow-y-auto">
-                <a href="#" class="sidebar-item active" id="navMonitoring" onclick="switchView('monitoring')">
+                <a href="#" class="sidebar-item active" id="navMonitoring" onclick="switchView('monitoring'); return false;">
                     <div class="flex items-center space-x-3">
                         <i class="fa-solid fa-chart-pie text-base w-5 text-center"></i>
                         <span>Monitoring</span>
                     </div>
                     <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>
                 </a>
-                <a href="#" class="sidebar-item" id="navPembayaran" onclick="switchView('pembayaran')">
+                <a href="#" class="sidebar-item" id="navPembayaran" onclick="switchView('pembayaran'); return false;">
                     <div class="flex items-center space-x-3">
                         <i class="fa-solid fa-file-invoice-dollar text-base w-5 text-center"></i>
                         <span>Pembayaran</span>
                     </div>
                     <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>
                 </a>
-                <a href="#" class="sidebar-item" onclick="openCheckModal()">
+                <a href="#" class="sidebar-item" onclick="openCheckModal(); return false;">
                     <div class="flex items-center space-x-3">
                         <i class="fa-solid fa-clipboard-check text-base w-5 text-center text-teal-400"></i>
                         <span>Cek Status PO</span>
                     </div>
                     <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>
                 </a>
-                <a href="#" class="sidebar-item" id="navPurchase" onclick="switchView('purchase')">
+                <a href="#" class="sidebar-item" id="navPurchase" onclick="switchView('purchase'); return false;">
                     <div class="flex items-center space-x-3">
                         <i class="fa-solid fa-cart-shopping text-base w-5 text-center"></i>
                         <span>Purchase</span>
@@ -805,6 +805,21 @@
             "DES": 12, "DEC": 12, "DESEMBER": 12, "DECEMBER": 12
         };
 
+        function escapeHtml(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function escapeJsArg(val) {
+            return String(val ?? "")
+                .replace(/\\/g, "\\\\")
+                .replace(/'/g, "\\'");
+        }
+
         // --- AMBIL DUE DATE (KOLOM H) ---
         function getDueDateFromPaymentRow(p) {
             if (!p) return "";
@@ -899,7 +914,6 @@
             return val.toLocaleString('id-ID');
         }
 
-        // Format currency dengan aturan masking ***** bila belum login
         function formatCurrencyDisplay(num, showZeroAsDash = false) {
             if (!isLoggedIn) {
                 return "*****";
@@ -1021,15 +1035,15 @@
             });
 
             let headerCells = unpaidMonthList.map(m => `
-                <th onclick="openDrilldownModal('${m.key}', null)" title="Klik untuk melihat rincian Due Date ${m.fullLabel}" class="py-2.5 sm:py-3 px-2.5 sm:px-3 font-bold text-center border-r border-sky-600 cursor-pointer hover:bg-sky-800 transition whitespace-nowrap">
-                    ${m.shortLabel}
+                <th onclick="openDrilldownModal('${escapeJsArg(m.key)}', null)" title="Klik untuk melihat rincian Due Date ${escapeHtml(m.fullLabel)}" class="py-2.5 sm:py-3 px-2.5 sm:px-3 font-bold text-center border-r border-sky-600 cursor-pointer hover:bg-sky-800 transition whitespace-nowrap">
+                    ${escapeHtml(m.shortLabel)}
                 </th>
             `).join('');
 
             let bodyRows = sortedVendors.map(v => {
                 const vendorTotal = unpaidMonthList.reduce((sum, m) => sum + (matrixCounts[v][m.key] || 0), 0);
                 const vendorAmountTotal = unpaidMonthList.reduce((sum, m) => sum + (matrixAmounts[v][m.key] || 0), 0);
-                const safeVendor = v.replace(/'/g, "\\'");
+                const safeVendor = escapeJsArg(v);
 
                 let cells = unpaidMonthList.map(m => {
                     const cnt = matrixCounts[v][m.key] || 0;
@@ -1037,9 +1051,9 @@
                     if (cnt > 0) {
                         const amtText = formatCurrencyDisplay(amt, false);
                         return `
-                            <td onclick="openDrilldownModal('${m.key}', '${safeVendor}')" title="Klik untuk melihat rincian ${v} (${m.fullLabel})" class="py-2 sm:py-2.5 px-2.5 sm:px-3 text-center border-r border-slate-200 bg-sky-50/50 hover:bg-sky-100 cursor-pointer transition align-middle">
+                            <td onclick="openDrilldownModal('${escapeJsArg(m.key)}', '${safeVendor}')" title="Klik untuk melihat rincian ${escapeHtml(v)} (${escapeHtml(m.fullLabel)})" class="py-2 sm:py-2.5 px-2.5 sm:px-3 text-center border-r border-slate-200 bg-sky-50/50 hover:bg-sky-100 cursor-pointer transition align-middle">
                                 <div class="font-bold text-sky-700 text-xs sm:text-sm leading-tight">${cnt}</div>
-                                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 leading-tight">${amtText}</div>
+                                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 leading-tight">${escapeHtml(amtText)}</div>
                             </td>
                         `;
                     }
@@ -1050,13 +1064,13 @@
 
                 return `
                     <tr class="hover:bg-slate-50/80 border-b border-slate-200 transition">
-                        <td onclick="openDrilldownModal(null, '${safeVendor}')" title="Klik untuk melihat rincian semua bulan vendor ${v}" class="py-2.5 px-3 sm:px-4 font-semibold text-slate-800 border-r border-slate-200 cursor-pointer hover:text-sky-700 hover:underline sticky left-0 bg-white z-10 text-[11px] sm:text-sm leading-snug max-w-[140px] sm:max-w-[210px]">
-                            ${v}
+                        <td onclick="openDrilldownModal(null, '${safeVendor}')" title="Klik untuk melihat rincian semua bulan vendor ${escapeHtml(v)}" class="py-2.5 px-3 sm:px-4 font-semibold text-slate-800 border-r border-slate-200 cursor-pointer hover:text-sky-700 hover:underline sticky left-0 bg-white z-10 text-[11px] sm:text-sm leading-snug max-w-[140px] sm:max-w-[210px]">
+                            ${escapeHtml(v)}
                         </td>
                         ${cells}
-                        <td onclick="openDrilldownModal(null, '${safeVendor}')" title="Klik untuk melihat rincian ${v}" class="py-2 sm:py-2.5 px-3 sm:px-4 text-center bg-slate-100/80 hover:bg-sky-100 cursor-pointer transition align-middle">
+                        <td onclick="openDrilldownModal(null, '${safeVendor}')" title="Klik untuk melihat rincian ${escapeHtml(v)}" class="py-2 sm:py-2.5 px-3 sm:px-4 text-center bg-slate-100/80 hover:bg-sky-100 cursor-pointer transition align-middle">
                             <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight">${vendorTotal}</div>
-                            <div class="text-[10px] sm:text-[11px] font-bold text-slate-600 mt-0.5 leading-tight">${vendorAmtText}</div>
+                            <div class="text-[10px] sm:text-[11px] font-bold text-slate-600 mt-0.5 leading-tight">${escapeHtml(vendorAmtText)}</div>
                         </td>
                     </tr>
                 `;
@@ -1067,9 +1081,9 @@
                 const mAmt = monthAmountTotals[m.key] || 0;
                 const mAmtText = formatCurrencyDisplay(mAmt, false);
                 return `
-                    <td onclick="openDrilldownModal('${m.key}', null)" title="Klik untuk melihat rincian ${m.fullLabel}" class="py-2 sm:py-2.5 px-2.5 sm:px-3 text-center border-r border-slate-300 bg-sky-100/80 hover:bg-sky-200/70 cursor-pointer transition align-middle">
+                    <td onclick="openDrilldownModal('${escapeJsArg(m.key)}', null)" title="Klik untuk melihat rincian ${escapeHtml(m.fullLabel)}" class="py-2 sm:py-2.5 px-2.5 sm:px-3 text-center border-r border-slate-300 bg-sky-100/80 hover:bg-sky-200/70 cursor-pointer transition align-middle">
                         <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight">${mTot}</div>
-                        <div class="text-[10px] sm:text-[11px] font-bold text-slate-700 mt-0.5 leading-tight">${mAmtText}</div>
+                        <div class="text-[10px] sm:text-[11px] font-bold text-slate-700 mt-0.5 leading-tight">${escapeHtml(mAmtText)}</div>
                     </td>
                 `;
             }).join('');
@@ -1092,7 +1106,7 @@
                             ${footerCells}
                             <td onclick="openDrilldownModal(null, null)" title="Klik untuk melihat seluruh rincian NOT PAID" class="py-2 sm:py-2.5 px-3 sm:px-4 text-center bg-rose-50 hover:bg-rose-100 cursor-pointer transition align-middle">
                                 <div class="font-extrabold text-rose-700 text-xs sm:text-sm leading-tight">${unpaidRecords.length}</div>
-                                <div class="text-[10px] sm:text-[11px] font-bold text-rose-800 mt-0.5 leading-tight">${grandTotalAmountText}</div>
+                                <div class="text-[10px] sm:text-[11px] font-bold text-rose-800 mt-0.5 leading-tight">${escapeHtml(grandTotalAmountText)}</div>
                             </td>
                         </tr>
                     </tbody>
@@ -1190,10 +1204,10 @@
                 const mIcon = isMonthCollapsed ? '<i class="fa-regular fa-plus-square text-slate-500 mr-2"></i>' : '<i class="fa-regular fa-minus-square text-slate-600 mr-2"></i>';
 
                 html += `
-                    <tr onclick="toggleDrillMonth('${mNode.key}')" class="bg-sky-100/80 hover:bg-sky-100 cursor-pointer font-extrabold text-slate-900 border-b border-slate-300">
-                        <td class="py-2.5 px-4 border-r border-slate-200">${mIcon}${mNode.label}</td>
+                    <tr onclick="toggleDrillMonth('${escapeJsArg(mNode.key)}')" class="bg-sky-100/80 hover:bg-sky-100 cursor-pointer font-extrabold text-slate-900 border-b border-slate-300">
+                        <td class="py-2.5 px-4 border-r border-slate-200">${mIcon}${escapeHtml(mNode.label)}</td>
                         <td class="py-2.5 px-4 text-right border-r border-slate-200">${mNode.count}</td>
-                        <td class="py-2.5 px-4 text-right">${formatCurrencyDisplay(mNode.amount, true)}</td>
+                        <td class="py-2.5 px-4 text-right">${escapeHtml(formatCurrencyDisplay(mNode.amount, true))}</td>
                     </tr>
                 `;
 
@@ -1203,13 +1217,12 @@
                         const vCollapseId = `${mNode.key}__${vNode.name}`;
                         const isVendorCollapsed = collapsedVendors.has(vCollapseId);
                         const vIcon = isVendorCollapsed ? '<i class="fa-regular fa-plus-square text-slate-400 mr-2"></i>' : '<i class="fa-regular fa-minus-square text-slate-500 mr-2"></i>';
-                        const safeVId = vCollapseId.replace(/'/g, "\\'");
 
                         html += `
-                            <tr onclick="toggleDrillVendor('${safeVId}')" class="bg-white hover:bg-slate-50 cursor-pointer font-bold text-slate-800 border-b border-slate-200">
-                                <td class="py-2 pl-6 sm:pl-8 pr-4 border-r border-slate-200">${vIcon}${vNode.name}</td>
+                            <tr onclick="toggleDrillVendor('${escapeJsArg(vCollapseId)}')" class="bg-white hover:bg-slate-50 cursor-pointer font-bold text-slate-800 border-b border-slate-200">
+                                <td class="py-2 pl-6 sm:pl-8 pr-4 border-r border-slate-200">${vIcon}${escapeHtml(vNode.name)}</td>
                                 <td class="py-2 px-4 text-right border-r border-slate-200">${vNode.count}</td>
-                                <td class="py-2 px-4 text-right">${formatCurrencyDisplay(vNode.amount, true)}</td>
+                                <td class="py-2 px-4 text-right">${escapeHtml(formatCurrencyDisplay(vNode.amount, true))}</td>
                             </tr>
                         `;
 
@@ -1218,10 +1231,10 @@
                                 html += `
                                     <tr class="bg-slate-50/40 text-slate-600 border-b border-slate-100 text-xs">
                                         <td class="py-2 pl-10 sm:pl-14 pr-4 border-r border-slate-200 font-medium">
-                                            ${item.detailLabel} <span class="ml-1.5 text-[10px] text-slate-400">(Due: ${item.dueDate})</span> <span class="ml-1 text-[10px] px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">${item.billing}</span>
+                                            ${escapeHtml(item.detailLabel)} <span class="ml-1.5 text-[10px] text-slate-400">(Due: ${escapeHtml(item.dueDate)})</span> <span class="ml-1 text-[10px] px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">${escapeHtml(item.billing)}</span>
                                         </td>
                                         <td class="py-2 px-4 text-right border-r border-slate-200">1</td>
-                                        <td class="py-2 px-4 text-right">${formatCurrencyDisplay(item.amount, true)}</td>
+                                        <td class="py-2 px-4 text-right">${escapeHtml(formatCurrencyDisplay(item.amount, true))}</td>
                                     </tr>
                                 `;
                             });
@@ -1258,7 +1271,7 @@
                         return group.noPR.toLowerCase().includes(term) || 
                                key.toLowerCase().includes(term) ||
                                (group.vendor||"").toLowerCase().includes(term) ||
-                               Array.from(group.items).some(i => (i.item||"").toLowerCase().includes(term) || (i.user||"").toLowerCase().includes(term));
+                               group.items.some(i => (i.item||"").toLowerCase().includes(term) || (i.user||"").toLowerCase().includes(term));
                     });
                 }
                 return matchStatus && matchSearch;
@@ -1374,12 +1387,12 @@
                     let tr = document.createElement('tr');
                     tr.className = "hover:bg-slate-50 border-b border-slate-100";
                     tr.innerHTML = `
-                        <td class="py-3 px-5 text-indigo-600 font-semibold">${p.pr || '-'}</td>
-                        <td class="py-3 px-5 text-indigo-600 font-semibold">${p.po || '-'}</td>
-                        <td class="py-3 px-5 text-slate-700">${p.vendor || '-'}</td>
-                        <td class="py-3 px-5 text-slate-600 font-medium">${dueText}</td>
-                        <td class="py-3 px-5 text-right font-bold text-slate-800">${currText}</td>
-                        <td class="py-3 px-5"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${p.status || '-'}</span></td>
+                        <td class="py-3 px-5 text-indigo-600 font-semibold">${escapeHtml(p.pr || '-')}</td>
+                        <td class="py-3 px-5 text-indigo-600 font-semibold">${escapeHtml(p.po || '-')}</td>
+                        <td class="py-3 px-5 text-slate-700">${escapeHtml(p.vendor || '-')}</td>
+                        <td class="py-3 px-5 text-slate-600 font-medium">${escapeHtml(dueText)}</td>
+                        <td class="py-3 px-5 text-right font-bold text-slate-800">${escapeHtml(currText)}</td>
+                        <td class="py-3 px-5"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${escapeHtml(p.status || '-')}</span></td>
                     `;
                     tbody.appendChild(tr);
 
@@ -1388,15 +1401,15 @@
                     card.innerHTML = `
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-indigo-600 truncate">${p.po || '-'}</p>
-                                <p class="text-[11px] text-slate-500">${p.pr || '-'}</p>
+                                <p class="text-xs font-bold text-indigo-600 truncate">${escapeHtml(p.po || '-')}</p>
+                                <p class="text-[11px] text-slate-500">${escapeHtml(p.pr || '-')}</p>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${badgeClass}">${p.status || '-'}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${badgeClass}">${escapeHtml(p.status || '-')}</span>
                         </div>
-                        <p class="text-xs font-semibold text-slate-800">${p.vendor || '-'}</p>
+                        <p class="text-xs font-semibold text-slate-800">${escapeHtml(p.vendor || '-')}</p>
                         <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[11px]">
-                            <span class="text-slate-500">Due: <b class="text-slate-700">${dueText}</b></span>
-                            <span class="font-extrabold text-slate-900">${currText}</span>
+                            <span class="text-slate-500">Due: <b class="text-slate-700">${escapeHtml(dueText)}</b></span>
+                            <span class="font-extrabold text-slate-900">${escapeHtml(currText)}</span>
                         </div>
                     `;
                     mbody.appendChild(card);
@@ -1466,49 +1479,49 @@
                 tbody.innerHTML = "";
                 mbody.innerHTML = "";
                 queries.forEach(q => {
-                    let match = paymentData.find(p => p.po.toUpperCase() === q.toUpperCase() || p.pr.toUpperCase() === q.toUpperCase());
+                    let match = paymentData.find(p => String(p.po || '').toUpperCase() === q.toUpperCase() || String(p.pr || '').toUpperCase() === q.toUpperCase());
                     let tr = document.createElement('tr');
                     tr.className = "hover:bg-slate-50 border-b border-slate-100 text-xs";
                     let card = document.createElement('div');
                     card.className = "p-3.5 space-y-1.5 text-xs";
                     
                     if (match) {
-                        let dueCell = isLoggedIn ? `<td class="py-3 px-3 text-slate-600 font-semibold">${match.duedate || '-'}</td>` : `<td class="py-3 px-3 text-slate-400 font-semibold">*****</td>`;
-                        let currCell = `<td class="py-3 px-3 text-right font-bold text-slate-800">${formatCurrencyDisplay(match.nilai, true)}</td>`;
+                        let dueCell = isLoggedIn ? `<td class="py-3 px-3 text-slate-600 font-semibold">${escapeHtml(match.duedate || '-')}</td>` : `<td class="py-3 px-3 text-slate-400 font-semibold">*****</td>`;
+                        let currCell = `<td class="py-3 px-3 text-right font-bold text-slate-800">${escapeHtml(formatCurrencyDisplay(match.nilai, true))}</td>`;
                         let isUnpaid = isNotPaidStatus(match.status);
                         let badgeClass = isUnpaid ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700';
                         let dueText = isLoggedIn ? (match.duedate || '-') : '*****';
                         let currText = formatCurrencyDisplay(match.nilai, true);
 
                         tr.innerHTML = `
-                            <td class="py-3 px-3 font-semibold text-slate-800">${q}</td>
-                            <td class="py-3 px-3 text-indigo-600 font-medium">${match.pr || '-'}</td>
-                            <td class="py-3 px-3 text-indigo-600 font-medium">${match.po || '-'}</td>
-                            <td class="py-3 px-3 text-slate-700">${match.vendor || '-'}</td>
+                            <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(q)}</td>
+                            <td class="py-3 px-3 text-indigo-600 font-medium">${escapeHtml(match.pr || '-')}</td>
+                            <td class="py-3 px-3 text-indigo-600 font-medium">${escapeHtml(match.po || '-')}</td>
+                            <td class="py-3 px-3 text-slate-700">${escapeHtml(match.vendor || '-')}</td>
                             ${dueCell}
                             ${currCell}
-                            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${match.status || '-'}</span></td>
+                            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${escapeHtml(match.status || '-')}</span></td>
                         `;
                         card.innerHTML = `
                             <div class="flex items-start justify-between gap-2">
                                 <div>
-                                    <p class="font-bold text-indigo-600">${match.po || q}</p>
-                                    <p class="text-[11px] text-slate-500">${match.pr || '-'}</p>
+                                    <p class="font-bold text-indigo-600">${escapeHtml(match.po || q)}</p>
+                                    <p class="text-[11px] text-slate-500">${escapeHtml(match.pr || '-')}</p>
                                 </div>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${match.status || '-'}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${escapeHtml(match.status || '-')}</span>
                             </div>
-                            <p class="text-[11px] font-semibold text-slate-800">${match.vendor || '-'}</p>
+                            <p class="text-[11px] font-semibold text-slate-800">${escapeHtml(match.vendor || '-')}</p>
                             <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
-                                <span class="text-slate-500">Due: <b>${dueText}</b></span>
-                                <span class="font-extrabold text-slate-900">${currText}</span>
+                                <span class="text-slate-500">Due: <b>${escapeHtml(dueText)}</b></span>
+                                <span class="font-extrabold text-slate-900">${escapeHtml(currText)}</span>
                             </div>
                         `;
                     } else {
                         tr.innerHTML = `
-                            <td class="py-3 px-3 font-semibold text-slate-800">${q}</td>
+                            <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(q)}</td>
                             <td colspan="6" class="py-3 px-3 text-rose-500 font-medium italic">Tidak ditemukan di Sheet Payment</td>
                         `;
-                        card.innerHTML = `<p class="font-bold text-slate-800">${q}</p><p class="text-[11px] text-rose-500 italic">Tidak ditemukan di Sheet Payment</p>`;
+                        card.innerHTML = `<p class="font-bold text-slate-800">${escapeHtml(q)}</p><p class="text-[11px] text-rose-500 italic">Tidak ditemukan di Sheet Payment</p>`;
                     }
                     tbody.appendChild(tr);
                     mbody.appendChild(card);
@@ -1748,13 +1761,13 @@
             container.innerHTML = '';
 
             if (targetItem.linkDO) {
-                container.innerHTML += `<a href="${targetItem.linkDO}" target="_blank" class="block w-full text-center bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold py-3 rounded-xl transition mb-2"><i class="fa-solid fa-file-pdf mr-2"></i> Lihat Surat Jalan (DO)</a>`;
+                container.innerHTML += `<a href="${escapeHtml(targetItem.linkDO)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold py-3 rounded-xl transition mb-2"><i class="fa-solid fa-file-pdf mr-2"></i> Lihat Surat Jalan (DO)</a>`;
             }
             if (targetItem.linkINV) {
-                container.innerHTML += `<a href="${targetItem.linkINV}" target="_blank" class="block w-full text-center bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold py-3 rounded-xl transition mb-2"><i class="fa-solid fa-file-invoice-dollar mr-2"></i> Lihat Invoice</a>`;
+                container.innerHTML += `<a href="${escapeHtml(targetItem.linkINV)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold py-3 rounded-xl transition mb-2"><i class="fa-solid fa-file-invoice-dollar mr-2"></i> Lihat Invoice</a>`;
             }
             if (targetItem.linkLain) {
-                container.innerHTML += `<a href="${targetItem.linkLain}" target="_blank" class="block w-full text-center bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold py-3 rounded-xl transition mb-2"><i class="fa-solid fa-file-alt mr-2"></i> Lihat Dokumen Lain</a>`;
+                container.innerHTML += `<a href="${escapeHtml(targetItem.linkLain)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold py-3 rounded-xl transition mb-2"><i class="fa-solid fa-file-alt mr-2"></i> Lihat Dokumen Lain</a>`;
             }
 
             document.getElementById('viewDocModal').classList.remove('hidden');
@@ -1951,8 +1964,8 @@
                                 <i class="fa-solid fa-circle-check text-emerald-500 text-base" title="Sudah Lengkap"></i>
                             </td>
                             <td class="py-3.5 px-4">
-                                <div class="font-semibold text-slate-600">${item.item}</div>
-                                <div class="text-xs text-slate-400">Ukuran: <span class="font-bold text-slate-500">${item.ukuran || '-'}</span></div>
+                                <div class="font-semibold text-slate-600">${escapeHtml(item.item)}</div>
+                                <div class="text-xs text-slate-400">Ukuran: <span class="font-bold text-slate-500">${escapeHtml(item.ukuran || '-')}</span></div>
                             </td>
                             <td class="py-3.5 px-4 text-center text-slate-500 font-medium">${item.orderedQty} Pcs</td>
                             <td class="py-3.5 px-4 text-center">
@@ -1970,8 +1983,8 @@
                                 <input type="checkbox" class="item-checkbox w-4 h-4 accent-indigo-600 cursor-pointer" data-index="${index}" checked onchange="toggleQtyInput(${index}, this.checked)">
                             </td>
                             <td class="py-3.5 px-4">
-                                <div class="font-semibold text-slate-800">${item.item}</div>
-                                <div class="text-xs text-slate-500">Ukuran: <span class="font-bold text-slate-700">${item.ukuran || '-'}</span></div>
+                                <div class="font-semibold text-slate-800">${escapeHtml(item.item)}</div>
+                                <div class="text-xs text-slate-500">Ukuran: <span class="font-bold text-slate-700">${escapeHtml(item.ukuran || '-')}</span></div>
                             </td>
                             <td class="py-3.5 px-4 text-center text-slate-500 font-medium">${item.orderedQty} Pcs</td>
                             <td class="py-3.5 px-4 text-center">
@@ -2042,7 +2055,7 @@
             checkboxes.forEach(cb => {
                 const index = cb.getAttribute('data-index');
                 const item = selectedPOItems[index];
-                if (item.isComplete) return;
+                if (!item || item.isComplete) return;
 
                 const inputQty = parseFloat(document.getElementById(`qtyInput_${index}`).value) || 0;
                 if (inputQty <= 0 || inputQty > item.remainingQty) {
@@ -2119,7 +2132,7 @@
                 console.error(error);
             } finally {
                 document.getElementById('syncIcon')?.classList.remove('fa-spin');
-                document.getElementById('loadingOverlay').classList.add('hidden-loader');
+                document.getElementById('loadingOverlay')?.classList.add('hidden-loader');
             }
         }
 
@@ -2235,7 +2248,6 @@
 
                 let pRec = totalVPO > 0 ? (vRec / totalVPO) * 100 : 0;
                 let pProg = totalVPO > 0 ? (vProg / totalVPO) * 100 : 0;
-                let pPend = totalVPO > 0 ? (vPend / totalVPO) * 100 : 0;
 
                 let itemEl = document.createElement('div');
                 itemEl.className = "p-3.5 sm:p-4 bg-slate-50/80 hover:bg-indigo-50/40 border border-slate-200/80 rounded-xl cursor-pointer active:scale-[0.99] transition group shadow-sm";
@@ -2244,7 +2256,7 @@
                         <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
                             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold shadow-sm shrink-0"><i class="fa-solid fa-building"></i></div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-slate-800 text-xs sm:text-sm truncate group-hover:text-indigo-700">${vendor}</h4>
+                                <h4 class="font-bold text-slate-800 text-xs sm:text-sm truncate group-hover:text-indigo-700">${escapeHtml(vendor)}</h4>
                                 <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">
                                     <span class="text-emerald-600 font-semibold">${vRec} Received</span> &middot; 
                                     <span class="text-blue-600 font-semibold">${vProg} Progress</span> &middot; 
@@ -2259,7 +2271,7 @@
                     <div class="w-full bg-slate-200 h-2 sm:h-2.5 rounded-full overflow-hidden flex shadow-inner">
                         <div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${pRec}%" title="Received: ${vRec}"></div>
                         <div class="bg-blue-500 h-full transition-all duration-500" style="width: ${pProg}%" title="Progress: ${vProg}"></div>
-                        <div class="bg-amber-500 h-full transition-all duration-500" style="width: ${pPend}%" title="Pending: ${vPend}"></div>
+                        <div class="bg-amber-500 h-full flex-grow transition-all duration-500" title="Pending: ${vPend}"></div>
                     </div>
                 `;
                 itemEl.onclick = () => {
@@ -2300,7 +2312,7 @@
                         return group.noPR.toLowerCase().includes(term) || 
                                key.toLowerCase().includes(term) ||
                                (group.vendor||"").toLowerCase().includes(term) ||
-                               Array.from(group.items).some(i => (i.item||"").toLowerCase().includes(term) || (i.user||"").toLowerCase().includes(term));
+                               group.items.some(i => (i.item||"").toLowerCase().includes(term) || (i.user||"").toLowerCase().includes(term));
                     });
                 }
                 return matchStatus && matchSearch;
@@ -2317,7 +2329,7 @@
                 emptyState.classList.add('hidden');
             }
 
-            const totalPages = Math.ceil(totalData / rowsPerPage);
+            const totalPages = Math.max(1, Math.ceil(totalData / rowsPerPage));
             if (currentPage > totalPages) currentPage = totalPages;
             if (currentPage < 1) currentPage = 1;
 
@@ -2352,29 +2364,31 @@
                     badgeHTMLMobile = `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-700">Pending</span>`;
                 }
 
+                const safeKeyArg = escapeJsArg(key);
+
                 let uploadBtnHTML = isAdmin ? 
-                    `<button onclick="openUploadModal('${key.replace(/'/g, "\\'")}')" title="Upload DO / Invoice" class="bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white w-8 h-8 rounded-lg text-xs font-bold transition flex items-center justify-center shadow-sm"><i class="fa-regular fa-file-lines"></i></button>` : '';
+                    `<button onclick="openUploadModal('${safeKeyArg}')" title="Upload DO / Invoice" class="bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white w-8 h-8 rounded-lg text-xs font-bold transition flex items-center justify-center shadow-sm"><i class="fa-regular fa-file-lines"></i></button>` : '';
 
                 let viewBtnHTML = '';
                 let hasLink = group.items.some(item => item.linkDO || item.linkINV || item.linkLain);
                 if (hasLink) {
-                    viewBtnHTML = `<button onclick="openViewDocModal('${key.replace(/'/g, "\\'")}')" title="Lihat Dokumen" class="bg-emerald-50 hover:bg-emerald-600 text-emerald-600 hover:text-white w-8 h-8 rounded-lg text-xs font-bold transition flex items-center justify-center shadow-sm"><i class="fa-solid fa-eye"></i></button>`;
+                    viewBtnHTML = `<button onclick="openViewDocModal('${safeKeyArg}')" title="Lihat Dokumen" class="bg-emerald-50 hover:bg-emerald-600 text-emerald-600 hover:text-white w-8 h-8 rounded-lg text-xs font-bold transition flex items-center justify-center shadow-sm"><i class="fa-solid fa-eye"></i></button>`;
                 }
 
                 let tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 transition-colors border-b border-slate-100";
                 tr.innerHTML = `
                     <td class="py-4 px-4 font-medium text-slate-400 text-center text-xs">${rowNumber}</td>
-                    <td onclick="openDetailModal('${key.replace(/'/g, "\\'")}')" class="py-4 px-4 font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer whitespace-nowrap">${group.noPR}</td>
-                    <td onclick="openDetailModal('${key.replace(/'/g, "\\'")}')" class="py-4 px-4 font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer whitespace-nowrap">${key}</td>
-                    <td class="py-4 px-4 text-slate-700 font-medium">${group.vendor}</td>
-                    <td class="py-4 px-4 text-slate-600 text-xs">${displayUser}</td>
+                    <td onclick="openDetailModal('${safeKeyArg}')" class="py-4 px-4 font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer whitespace-nowrap">${escapeHtml(group.noPR)}</td>
+                    <td onclick="openDetailModal('${safeKeyArg}')" class="py-4 px-4 font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer whitespace-nowrap">${escapeHtml(key)}</td>
+                    <td class="py-4 px-4 text-slate-700 font-medium">${escapeHtml(group.vendor)}</td>
+                    <td class="py-4 px-4 text-slate-600 text-xs">${escapeHtml(displayUser)}</td>
                     <td class="py-4 px-4 text-center"><span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md text-xs font-bold">${itemCount}</span></td>
                     <td class="py-4 px-4 text-slate-600 text-xs">${displayDate}</td>
                     <td class="py-4 px-4">${badgeHTML}</td>
                     <td class="py-4 px-4">
                         <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="openDetailModal('${key.replace(/'/g, "\\'")}')" class="bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg text-xs font-bold transition">Cek</button>
+                            <button onclick="openDetailModal('${safeKeyArg}')" class="bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg text-xs font-bold transition">Cek</button>
                             ${viewBtnHTML}
                             ${uploadBtnHTML}
                         </div>
@@ -2392,8 +2406,8 @@
                     <div class="flex justify-between items-start gap-2">
                         <div class="min-w-0">
                             <p class="text-[11px] text-slate-400 uppercase font-bold">No PO / PR</p>
-                            <p class="text-sm font-bold text-indigo-600 truncate">${key}</p>
-                            <p class="text-xs text-slate-500">${group.noPR}</p>
+                            <p class="text-sm font-bold text-indigo-600 truncate">${escapeHtml(key)}</p>
+                            <p class="text-xs text-slate-500">${escapeHtml(group.noPR)}</p>
                         </div>
                         <div class="text-right shrink-0">
                             <span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-md">${itemCount} Item</span>
@@ -2401,7 +2415,7 @@
                     </div>
                     <div>
                         <p class="text-[11px] text-slate-400 uppercase font-bold">Vendor</p>
-                        <p class="text-xs font-semibold text-slate-800">${group.vendor}</p>
+                        <p class="text-xs font-semibold text-slate-800">${escapeHtml(group.vendor)}</p>
                     </div>
                     <div class="flex justify-between items-end pt-1 gap-2">
                         <div class="min-w-0">
@@ -2409,9 +2423,9 @@
                             <p class="text-xs text-slate-600">${displayDate}</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            ${isAdmin ? `<button onclick="openUploadModal('${key.replace(/'/g, "\\'")}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1"><i class="fa-regular fa-file-lines"></i> Upload</button>` : ''}
-                            ${hasLink ? `<button onclick="openViewDocModal('${key.replace(/'/g, "\\'")}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1"><i class="fa-solid fa-eye"></i> Dokumen</button>` : ''}
-                            <button onclick="openDetailModal('${key.replace(/'/g, "\\'")}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                            ${isAdmin ? `<button onclick="openUploadModal('${safeKeyArg}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1"><i class="fa-regular fa-file-lines"></i> Upload</button>` : ''}
+                            ${hasLink ? `<button onclick="openViewDocModal('${safeKeyArg}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1"><i class="fa-solid fa-eye"></i> Dokumen</button>` : ''}
+                            <button onclick="openDetailModal('${safeKeyArg}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
                                 <i class="fa-solid fa-receipt"></i> Detail
                             </button>
                         </div>
@@ -2474,7 +2488,7 @@
                 btn.innerHTML = `
                     <div class="flex items-center space-x-3 min-w-0">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-bold shrink-0"><i class="fa-solid fa-building"></i></div>
-                        <span class="font-semibold text-slate-700 text-xs sm:text-sm truncate group-hover:text-indigo-700">${vendor}</span>
+                        <span class="font-semibold text-slate-700 text-xs sm:text-sm truncate group-hover:text-indigo-700">${escapeHtml(vendor)}</span>
                     </div>
                     <span class="text-[10px] uppercase tracking-wider text-indigo-600 font-bold bg-indigo-100/60 px-3 py-1 rounded-md shrink-0 ml-2">Pilih <i class="fa-solid fa-arrow-right ml-1"></i></span>
                 `;
@@ -2504,12 +2518,12 @@
                 let tr = modalBody.insertRow();
                 tr.className = "hover:bg-slate-50 border-b border-slate-100";
                 tr.innerHTML = `
-                    <td class="py-4 px-5 text-slate-800 font-semibold">${item.item}</td>
-                    <td class="py-4 px-5 text-center text-slate-600">${item.ukuran}</td>
-                    <td class="py-4 px-5 text-center font-bold">${item.qty}</td>
-                    <td class="py-4 px-5 text-slate-600">${item.noDO}</td>
-                    <td class="py-4 px-5"><span class="px-2 py-1 rounded text-xs font-bold bg-slate-100">${rStatus}</span></td>
-                    <td class="py-4 px-5 text-xs">${formatTanggal(item.tglDatang)}</td>
+                    <td class="py-4 px-5 text-slate-800 font-semibold">${escapeHtml(item.item)}</td>
+                    <td class="py-4 px-5 text-center text-slate-600">${escapeHtml(item.ukuran)}</td>
+                    <td class="py-4 px-5 text-center font-bold">${escapeHtml(item.qty)}</td>
+                    <td class="py-4 px-5 text-slate-600">${escapeHtml(item.noDO)}</td>
+                    <td class="py-4 px-5"><span class="px-2 py-1 rounded text-xs font-bold bg-slate-100">${escapeHtml(rStatus)}</span></td>
+                    <td class="py-4 px-5 text-xs">${escapeHtml(formatTanggal(item.tglDatang))}</td>
                 `;
             });
             document.getElementById('detailModal').classList.remove('hidden');
