@@ -92,13 +92,11 @@
                 <p class="text-xs text-slate-500 mt-1" id="authModalSubtitle">Login dengan akun terdaftar atau PIN Admin</p>
             </div>
 
-            <!-- Tab Switcher -->
             <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-5 text-xs font-bold">
                 <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition">Masuk</button>
                 <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-500 hover:text-slate-800 transition">Daftar Akun</button>
             </div>
 
-            <!-- FORM LOGIN -->
             <div id="loginFormBox" class="space-y-3">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Username / PIN Admin</label>
@@ -114,7 +112,6 @@
                 </div>
             </div>
 
-            <!-- FORM DAFTAR / REQUEST AKUN -->
             <div id="registerFormBox" class="space-y-3 hidden">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Lengkap</label>
@@ -283,7 +280,7 @@
                         </div>
                     </div>
 
-                    <!-- MATRIKS VENDOR × BULAN + TOTAL (PO BELUM DIBAYAR / NOT PAID DARI DUE DATE KOLOM H) -->
+                    <!-- MATRIKS VENDOR × BULAN + TOTAL -->
                     <div id="unpaidMonthlySection" class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200/60">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-4 pb-3 sm:pb-4 border-b border-slate-100">
                             <div>
@@ -317,7 +314,6 @@
                             </button>
                         </div>
 
-                        <!-- Desktop Table -->
                         <div class="hidden md:block overflow-x-auto">
                             <table class="w-full text-left border-collapse min-w-[700px]">
                                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider">
@@ -336,7 +332,6 @@
                             </table>
                         </div>
 
-                        <!-- Mobile Card List -->
                         <div id="pembayaranMobileBody" class="block md:hidden divide-y divide-slate-100 bg-white">
                             <p class="py-8 text-center text-slate-400 text-xs">Tekan Refresh untuk memuat data pembayaran.</p>
                         </div>
@@ -349,7 +344,7 @@
                         <h3 class="font-bold text-base sm:text-lg text-indigo-800"><i class="fa-solid fa-shield-halved mr-2"></i>Menu Admin</h3>
                         <button onclick="openInputModal()" class="w-full sm:w-auto justify-center bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-indigo-700 transition shadow-md flex items-center space-x-2">
                             <i class="fa-solid fa-box-open"></i>
-                            <span>Input Barang Datang (Ceklis)</span>
+                            <span>Input Barang Datang &amp; Receive (Ceklis)</span>
                         </button>
                     </div>
 
@@ -389,7 +384,7 @@
                             <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                             </span>
-                            <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Cari No PR, PO (Pisahkan dengan koma)..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition placeholder:text-slate-400">
+                            <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Cari No PR, PO, Receive (Pisahkan koma)..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition placeholder:text-slate-400">
                         </div>
 
                         <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end">
@@ -411,7 +406,7 @@
                             <span id="tableCount" class="text-[10px] sm:text-xs font-bold bg-indigo-50 text-indigo-700 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-indigo-100 shrink-0">Memuat data...</span>
                         </div>
 
-                        <!-- TAMPILAN DESKTOP: Tabel Biasa -->
+                        <!-- TAMPILAN DESKTOP -->
                         <div class="hidden md:block overflow-x-auto overflow-y-auto max-h-[70vh]">
                             <table class="w-full text-left border-collapse min-w-[800px]" id="tabelUtama">
                                 <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
@@ -431,7 +426,7 @@
                             </table>
                         </div>
 
-                        <!-- TAMPILAN HP: Kartu Responsif -->
+                        <!-- TAMPILAN HP -->
                         <div id="mobileCardBody" class="block md:hidden divide-y divide-slate-100 bg-white"></div>
 
                         <!-- FOOTER PAGINATION & EXPORT EXCEL -->
@@ -474,7 +469,7 @@
         </div>
     </div>
 
-    <!-- BOTTOM NAVIGATION BAR (KHUSUS HP / TABLET) -->
+    <!-- BOTTOM NAVIGATION BAR -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
         <div class="grid grid-cols-4 h-16 px-1">
             <button type="button" id="mNavMonitoring" onclick="switchView('monitoring')" class="mobile-nav-item active">
@@ -496,7 +491,7 @@
         </div>
     </nav>
 
-    <!-- MODAL RINCIAN BERJENJANG (BULAN DUE DATE -> VENDOR -> ITEM/PR/PO) -->
+    <!-- MODAL RINCIAN BERJENJANG -->
     <div id="unpaidDrilldownModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
             <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mt-3 sm:hidden"></div>
@@ -642,8 +637,8 @@
             <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mt-3 sm:hidden"></div>
             <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-white">
                 <div>
-                    <h3 class="font-bold text-base sm:text-lg text-slate-800"><i class="fa-solid fa-box-open text-indigo-600 mr-2"></i>Input Barang Datang</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Pilih item & masukkan jumlah PCS yang diterima</p>
+                    <h3 class="font-bold text-base sm:text-lg text-slate-800"><i class="fa-solid fa-box-open text-indigo-600 mr-2"></i>Input Barang Datang &amp; Receive</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Pilih item, isi No Receive, &amp; masukkan jumlah PCS yang diterima</p>
                 </div>
                 <button onclick="closeInputModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -679,12 +674,18 @@
                 </div>
 
                 <div id="receiveInputContainer" class="hidden bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Datang</label>
-                        <input type="date" id="inputTglDatang" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">No Receive / Receipt</label>
+                            <input type="text" id="inputNoReceive" placeholder="Contoh: RCV/26/12/001 (kosongkan utk auto)" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Datang</label>
+                            <input type="date" id="inputTglDatang" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm">
+                        </div>
                     </div>
-                    <button onclick="simpanBarangDatang()" id="btnSimpan" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition shadow-md mt-4">
-                        <i class="fa-solid fa-save mr-2"></i>Simpan ke Sheet Barang Datang
+                    <button onclick="simpanBarangDatang()" id="btnSimpan" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition shadow-md mt-2">
+                        <i class="fa-solid fa-save mr-2"></i>Simpan Receive ke Sheet Barang Datang
                     </button>
                 </div>
             </div>
@@ -775,7 +776,6 @@
         let currentUser = null;
         let activeUploadPO = "";
 
-        // State khusus matriks NOT PAID (berdasarkan Due Date Kolom H & STATUS Kolom J)
         let unpaidRecords = [];
         let unpaidMonthList = [];
         let drilldownFilter = { monthKey: null, vendorName: null };
@@ -820,7 +820,6 @@
                 .replace(/'/g, "\\'");
         }
 
-        // --- AMBIL DUE DATE (KOLOM H) ---
         function getDueDateFromPaymentRow(p) {
             if (!p) return "";
             if (Array.isArray(p)) {
@@ -829,7 +828,6 @@
             return p.duedate !== undefined && p.duedate !== null ? String(p.duedate).trim() : "";
         }
 
-        // --- EKSTRAK BULAN & TAHUN DARI DUE DATE (KOLOM H) ---
         function parseMonthFromDueDate(dueStr) {
             if (!dueStr) return null;
             const clean = String(dueStr).trim();
@@ -896,7 +894,6 @@
             return null;
         }
 
-        // --- CEK STATUS NOT PAID (KOLOM J) ---
         function isNotPaidStatus(statusVal) {
             const s = String(statusVal || "").toUpperCase().trim();
             return s === "NOT PAID" || s.includes("NOT PAID");
@@ -923,7 +920,6 @@
             return formatRupiah(val);
         }
 
-        // --- BANGUN DATA NOT PAID (KOLOM J = NOT PAID) & RENDER MATRIKS ---
         function renderUnpaidMatrix() {
             const section = document.getElementById('unpaidMonthlySection');
             const container = document.getElementById('unpaidMatrixContainer');
@@ -1114,7 +1110,6 @@
             `;
         }
 
-        // --- MODAL RINCIAN BERJENJANG (BULAN DUE DATE -> VENDOR -> ITEM/PR/PO) ---
         function openDrilldownModal(monthKey, vendorName) {
             drilldownFilter = { monthKey, vendorName };
             collapsedMonths.clear();
@@ -1246,7 +1241,6 @@
             tbody.innerHTML = html;
         }
 
-        // --- FITUR EXPORT EXCEL (MENDETAIL PER ITEM) ---
         function exportToExcel() {
             if (!rawData || rawData.length === 0) return alert("Tidak ada data untuk diexport.");
 
@@ -1271,7 +1265,7 @@
                         return group.noPR.toLowerCase().includes(term) || 
                                key.toLowerCase().includes(term) ||
                                (group.vendor||"").toLowerCase().includes(term) ||
-                               group.items.some(i => (i.item||"").toLowerCase().includes(term) || (i.user||"").toLowerCase().includes(term));
+                               group.items.some(i => (i.item||"").toLowerCase().includes(term) || (i.user||"").toLowerCase().includes(term) || (i.noReceive||"").toLowerCase().includes(term));
                     });
                 }
                 return matchStatus && matchSearch;
@@ -1293,6 +1287,7 @@
                         "Tgl Kirim": item.tglKirim || "-",
                         "Tgl Datang": item.tglDatang || "-",
                         "No DO": item.noDO || "-",
+                        "No Receive": item.noReceive || "-",
                         "Status / No Receive": item.noReceive || "Belum Datang"
                     });
                 });
@@ -1303,7 +1298,7 @@
             const worksheet = XLSX.utils.json_to_sheet(excelData);
             worksheet['!cols'] = [
                 { wch: 18 }, { wch: 18 }, { wch: 25 }, { wch: 20 }, { wch: 35 },
-                { wch: 10 }, { wch: 8 },  { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 20 }
+                { wch: 10 }, { wch: 8 },  { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 20 }
             ];
 
             const workbook = XLSX.utils.book_new();
@@ -1533,9 +1528,6 @@
             }
         }
 
-        // ========================================================
-        // SISTEM AKUN (REQUEST AKUN PENDING & LOGIN MULTI-USER)
-        // ========================================================
         let clickCount = 0;
         let clickTimeout;
         function handleLogoClick() {
@@ -1868,7 +1860,7 @@
         }
 
         // ========================================================
-        // LOGIKA INPUT BARANG DATANG (PARTIAL & NOTE SUDAH LENGKAP)
+        // LOGIKA INPUT BARANG DATANG & NO RECEIVE
         // ========================================================
         function openInputModal() {
             document.getElementById('inputModal').classList.remove('hidden');
@@ -1876,6 +1868,7 @@
             document.getElementById('receiveInputContainer').classList.add('hidden');
             document.getElementById('poCompleteBanner').classList.add('hidden');
             document.getElementById('searchPOModal').value = '';
+            document.getElementById('inputNoReceive').value = '';
             document.getElementById('poItemsBody').innerHTML = '';
             document.getElementById('inputTglDatang').value = new Date().toISOString().split('T')[0];
         }
@@ -1965,7 +1958,7 @@
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-semibold text-slate-600">${escapeHtml(item.item)}</div>
-                                <div class="text-xs text-slate-400">Ukuran: <span class="font-bold text-slate-500">${escapeHtml(item.ukuran || '-')}</span></div>
+                                <div class="text-xs text-slate-400">Ukuran: <span class="font-bold text-slate-500">${escapeHtml(item.ukuran || '-')}</span>${item.noReceive && item.noReceive !== '-' ? ` · Receive: <span class="font-mono text-emerald-700">${escapeHtml(item.noReceive)}</span>` : ''}</div>
                             </td>
                             <td class="py-3.5 px-4 text-center text-slate-500 font-medium">${item.orderedQty} Pcs</td>
                             <td class="py-3.5 px-4 text-center">
@@ -2046,6 +2039,13 @@
             const tglDatang = document.getElementById('inputTglDatang').value;
             if (!tglDatang) return alert("Pilih Tanggal Datang!");
 
+            let noReceive = document.getElementById('inputNoReceive').value.trim();
+            if (!noReceive) {
+                const stamp = tglDatang.replace(/-/g, '').slice(2);
+                const rand = String(Math.floor(100 + Math.random() * 900));
+                noReceive = `RCV/${stamp}/${rand}`;
+            }
+
             const checkboxes = document.querySelectorAll('.item-checkbox:checked');
             if (checkboxes.length === 0) return alert("Pilih minimal 1 item yang belum lengkap!");
 
@@ -2074,7 +2074,7 @@
                     tglDatang: tglDatang, 
                     tglKirim: item.tglKirim || "-", 
                     noDO: item.noDO || "-", 
-                    noReceive: "-"
+                    noReceive: noReceive
                 });
             });
 
@@ -2092,7 +2092,7 @@
 
             fetch(API_URL, { method: 'POST', body: JSON.stringify(itemsToSave) })
                 .then(() => {
-                    alert("Berhasil disimpan!");
+                    alert(`Berhasil disimpan! No Receive: ${noReceive}`);
                     closeInputModal();
                     fetchSheetData();
                 })
@@ -2102,7 +2102,7 @@
                 })
                 .finally(() => {
                     btnSimpan.disabled = false;
-                    btnSimpan.innerHTML = `<i class="fa-solid fa-save mr-2"></i>Simpan ke Sheet Barang Datang`;
+                    btnSimpan.innerHTML = `<i class="fa-solid fa-save mr-2"></i>Simpan Receive ke Sheet Barang Datang`;
                 });
         }
 
@@ -2312,7 +2312,7 @@
                         return group.noPR.toLowerCase().includes(term) || 
                                key.toLowerCase().includes(term) ||
                                (group.vendor||"").toLowerCase().includes(term) ||
-                               group.items.some(i => (i.item||"").toLowerCase().includes(term) || (i.user||"").toLowerCase().includes(term));
+                               group.items.some(i => (i.item||"").toLowerCase().includes(term) || (i.user||"").toLowerCase().includes(term) || (i.noReceive||"").toLowerCase().includes(term));
                     });
                 }
                 return matchStatus && matchSearch;
@@ -2515,6 +2515,10 @@
 
             group.items.forEach(item => {
                 let rStatus = getStatusData(item) || "Belum Datang";
+                let hasReceive = item.noReceive && String(item.noReceive).trim() !== "" && String(item.noReceive).trim() !== "-";
+                let receiveBadge = hasReceive
+                    ? `<div class="mt-1"><span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-receipt mr-1"></i>${escapeHtml(item.noReceive)}</span></div>`
+                    : "";
                 let tr = modalBody.insertRow();
                 tr.className = "hover:bg-slate-50 border-b border-slate-100";
                 tr.innerHTML = `
@@ -2522,7 +2526,7 @@
                     <td class="py-4 px-5 text-center text-slate-600">${escapeHtml(item.ukuran)}</td>
                     <td class="py-4 px-5 text-center font-bold">${escapeHtml(item.qty)}</td>
                     <td class="py-4 px-5 text-slate-600">${escapeHtml(item.noDO)}</td>
-                    <td class="py-4 px-5"><span class="px-2 py-1 rounded text-xs font-bold bg-slate-100">${escapeHtml(rStatus)}</span></td>
+                    <td class="py-4 px-5"><span class="px-2 py-1 rounded text-xs font-bold bg-slate-100">${escapeHtml(rStatus)}</span>${receiveBadge}</td>
                     <td class="py-4 px-5 text-xs">${escapeHtml(formatTanggal(item.tglDatang))}</td>
                 `;
             });
