@@ -342,10 +342,16 @@
                 <div id="viewPurchase" class="space-y-4 sm:space-y-6 hidden">
                     <div id="adminMenu" class="hidden bg-indigo-50 p-4 sm:p-6 rounded-2xl border border-indigo-200 shadow-sm space-y-3 sm:space-y-4">
                         <h3 class="font-bold text-base sm:text-lg text-indigo-800"><i class="fa-solid fa-shield-halved mr-2"></i>Menu Admin</h3>
-                        <button onclick="openInputModal()" class="w-full sm:w-auto justify-center bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-indigo-700 transition shadow-md flex items-center space-x-2">
-                            <i class="fa-solid fa-box-open"></i>
-                            <span>Input Barang Datang &amp; Receive (Ceklis)</span>
-                        </button>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="openInputModal('barang_datang')" class="w-full sm:w-auto justify-center bg-indigo-600 text-white px-5 py-3 rounded-xl font-bold text-sm hover:bg-indigo-700 transition shadow-md flex items-center space-x-2">
+                                <i class="fa-solid fa-truck-ramp-box"></i>
+                                <span>1. Input Barang Datang</span>
+                            </button>
+                            <button onclick="openInputModal('receive')" class="w-full sm:w-auto justify-center bg-emerald-600 text-white px-5 py-3 rounded-xl font-bold text-sm hover:bg-emerald-700 transition shadow-md flex items-center space-x-2">
+                                <i class="fa-solid fa-receipt"></i>
+                                <span>2. Input Receive (RCV)</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 transition-all">
@@ -631,17 +637,30 @@
         </div>
     </div>
 
-    <!-- MODAL INPUT BARANG -->
+    <!-- MODAL INPUT BARANG DATANG / RECEIVE (TERPISAH) -->
     <div id="inputModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
             <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mt-3 sm:hidden"></div>
             <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-white">
                 <div>
-                    <h3 class="font-bold text-base sm:text-lg text-slate-800"><i class="fa-solid fa-box-open text-indigo-600 mr-2"></i>Input Barang Datang &amp; Receive</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Pilih item, isi No Receive, &amp; masukkan jumlah PCS yang diterima</p>
+                    <h3 class="font-bold text-base sm:text-lg text-slate-800" id="inputModalTitle"><i class="fa-solid fa-truck-ramp-box text-indigo-600 mr-2"></i>Input Barang Datang</h3>
+                    <p class="text-xs text-slate-500 mt-0.5" id="inputModalSubtitle">Catat kedatangan fisik &amp; No DO tanpa menutup Receive</p>
                 </div>
                 <button onclick="closeInputModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
+
+            <!-- SWITCH MODE TERPISAH -->
+            <div class="px-4 sm:px-6 pt-3 bg-slate-50 border-b border-slate-200/70">
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl text-xs font-bold">
+                    <button type="button" id="modeBarangDatangBtn" onclick="switchInputMode('barang_datang')" class="py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-truck-ramp-box"></i> 1. Input Barang Datang
+                    </button>
+                    <button type="button" id="modeReceiveBtn" onclick="switchInputMode('receive')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-receipt"></i> 2. Input Receive (RCV)
+                    </button>
+                </div>
+            </div>
+
             <div class="p-4 sm:p-6 overflow-y-auto flex-grow bg-slate-50 space-y-4">
                 <div class="flex gap-2">
                     <input type="text" id="searchPOModal" onkeypress="handleEnter(event, 'searchPO')" placeholder="Ketik No PO (Contoh: PO/26/09/60711)..." class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm">
@@ -652,7 +671,7 @@
                     <i class="fa-solid fa-circle-check text-2xl text-emerald-600"></i>
                     <div>
                         <h4 class="font-bold text-sm">Semua Item pada PO Ini Sudah Lengkap!</h4>
-                        <p class="text-xs text-emerald-700 mt-0.5">Seluruh barang dalam nomor PO ini sudah diterima 100%, tidak perlu input penerimaan lagi.</p>
+                        <p class="text-xs text-emerald-700 mt-0.5">Klik "Receive Ulang" pada baris item jika ingin mengoreksi atau mencatat ulang.</p>
                     </div>
                 </div>
 
@@ -665,7 +684,7 @@
                                     <th class="py-3 px-4 font-bold">Nama Item & Ukuran</th>
                                     <th class="py-3 px-4 font-bold text-center">Qty PO</th>
                                     <th class="py-3 px-4 font-bold text-center">Sisa</th>
-                                    <th class="py-3 px-4 font-bold text-center w-44">Qty Diterima / Status</th>
+                                    <th class="py-3 px-4 font-bold text-center w-44">Qty / Status</th>
                                 </tr>
                             </thead>
                             <tbody id="poItemsBody" class="divide-y divide-slate-100"></tbody>
@@ -673,19 +692,37 @@
                     </div>
                 </div>
 
-                <div id="receiveInputContainer" class="hidden bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <!-- FORM MODE 1: INPUT BARANG DATANG (TANPA NO RECEIVE) -->
+                <div id="barangDatangFormContainer" class="hidden bg-white p-4 sm:p-5 rounded-xl border border-indigo-200 shadow-sm space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-2">No Receive / Receipt</label>
-                            <input type="text" id="inputNoReceive" placeholder="Contoh: RCV/26/12/001 (kosongkan utk auto)" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm font-mono">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">No DO / Surat Jalan</label>
+                            <input type="text" id="inputNoDO" placeholder="Contoh: DO/26/12/019" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm font-mono">
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Datang</label>
                             <input type="date" id="inputTglDatang" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm">
                         </div>
                     </div>
-                    <button onclick="simpanBarangDatang()" id="btnSimpan" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition shadow-md mt-2">
-                        <i class="fa-solid fa-save mr-2"></i>Simpan Receive ke Sheet Barang Datang
+                    <button onclick="simpanBarangDatang()" id="btnSimpanDatang" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition shadow-md">
+                        <i class="fa-solid fa-truck-ramp-box mr-2"></i>Simpan Barang Datang
+                    </button>
+                </div>
+
+                <!-- FORM MODE 2: INPUT RECEIVE (KHUSUS NO RCV) -->
+                <div id="receiveInputContainer" class="hidden bg-white p-4 sm:p-5 rounded-xl border border-emerald-200 shadow-sm space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">No Receive / Receipt</label>
+                            <input type="text" id="inputNoReceive" placeholder="Contoh: RCV/26/12/001 (kosongkan utk auto)" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Receive</label>
+                            <input type="date" id="inputTglReceive" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 text-sm">
+                        </div>
+                    </div>
+                    <button onclick="simpanReceive()" id="btnSimpanReceive" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition shadow-md">
+                        <i class="fa-solid fa-receipt mr-2"></i>Simpan Receive (RCV)
                     </button>
                 </div>
             </div>
@@ -770,6 +807,7 @@
         let allVendors = new Set();
         let currentFilterStatus = 'ALL';
         let selectedPOItems = []; 
+        let currentInputMode = 'barang_datang'; // 'barang_datang' | 'receive'
         let currentPage = 1;
         let rowsPerPage = 100;
         let isLoggedIn = false;
@@ -1860,17 +1898,53 @@
         }
 
         // ========================================================
-        // LOGIKA INPUT BARANG DATANG & NO RECEIVE
+        // LOGIKA INPUT BARANG DATANG & RECEIVE (TERPISAH)
         // ========================================================
-        function openInputModal() {
+        function openInputModal(mode = 'barang_datang') {
             document.getElementById('inputModal').classList.remove('hidden');
             document.getElementById('poItemsContainer').classList.add('hidden');
-            document.getElementById('receiveInputContainer').classList.add('hidden');
             document.getElementById('poCompleteBanner').classList.add('hidden');
             document.getElementById('searchPOModal').value = '';
+            document.getElementById('inputNoDO').value = '';
             document.getElementById('inputNoReceive').value = '';
             document.getElementById('poItemsBody').innerHTML = '';
-            document.getElementById('inputTglDatang').value = new Date().toISOString().split('T')[0];
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('inputTglDatang').value = today;
+            document.getElementById('inputTglReceive').value = today;
+            selectedPOItems = [];
+            switchInputMode(mode);
+        }
+
+        function switchInputMode(mode) {
+            currentInputMode = (mode === 'receive') ? 'receive' : 'barang_datang';
+
+            const btnDatang = document.getElementById('modeBarangDatangBtn');
+            const btnReceive = document.getElementById('modeReceiveBtn');
+            const titleEl = document.getElementById('inputModalTitle');
+            const subEl = document.getElementById('inputModalSubtitle');
+            const formDatang = document.getElementById('barangDatangFormContainer');
+            const formReceive = document.getElementById('receiveInputContainer');
+
+            if (currentInputMode === 'receive') {
+                btnReceive.className = "py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5";
+                btnDatang.className = "py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
+                titleEl.innerHTML = `<i class="fa-solid fa-receipt text-emerald-600 mr-2"></i>Input Receive (RCV)`;
+                subEl.innerText = "Catat nomor Receive / Receipt & selesaikan penerimaan PO";
+            } else {
+                btnDatang.className = "py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5";
+                btnReceive.className = "py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
+                titleEl.innerHTML = `<i class="fa-solid fa-truck-ramp-box text-indigo-600 mr-2"></i>Input Barang Datang`;
+                subEl.innerText = "Catat kedatangan fisik & No DO tanpa menutup Receive";
+            }
+
+            if (selectedPOItems.length > 0) {
+                const hasIncomplete = selectedPOItems.some(i => !i.isComplete);
+                formDatang.classList.toggle('hidden', currentInputMode !== 'barang_datang' || !hasIncomplete);
+                formReceive.classList.toggle('hidden', currentInputMode !== 'receive' || !hasIncomplete);
+            } else {
+                formDatang.classList.add('hidden');
+                formReceive.classList.add('hidden');
+            }
         }
 
         function closeInputModal() { document.getElementById('inputModal').classList.add('hidden'); }
@@ -1885,6 +1959,7 @@
 
             document.getElementById('poCompleteBanner').classList.add('hidden');
             document.getElementById('poItemsContainer').classList.add('hidden');
+            document.getElementById('barangDatangFormContainer').classList.add('hidden');
             document.getElementById('receiveInputContainer').classList.add('hidden');
 
             try {
@@ -2008,9 +2083,10 @@
                 document.getElementById('poItemsContainer').classList.remove('hidden');
 
                 if (hasIncompleteItems) {
-                    document.getElementById('receiveInputContainer').classList.remove('hidden');
+                    switchInputMode(currentInputMode);
                 } else {
                     document.getElementById('poCompleteBanner').classList.remove('hidden');
+                    document.getElementById('barangDatangFormContainer').classList.add('hidden');
                     document.getElementById('receiveInputContainer').classList.add('hidden');
                 }
 
@@ -2054,7 +2130,7 @@
             `;
 
             document.getElementById('checkAll')?.classList.remove('hidden');
-            document.getElementById('receiveInputContainer').classList.remove('hidden');
+            switchInputMode(currentInputMode);
         }
 
         function toggleQtyInput(index, isChecked) {
@@ -2081,21 +2157,14 @@
             });
         }
 
-        function simpanBarangDatang() {
-            const tglDatang = document.getElementById('inputTglDatang').value;
-            if (!tglDatang) return alert("Pilih Tanggal Datang!");
-
-            let noReceive = document.getElementById('inputNoReceive').value.trim();
-            if (!noReceive) {
-                const stamp = tglDatang.replace(/-/g, '').slice(2);
-                const rand = String(Math.floor(100 + Math.random() * 900));
-                noReceive = `RCV/${stamp}/${rand}`;
+        function collectCheckedItems() {
+            const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert("Pilih minimal 1 item yang belum lengkap!");
+                return null;
             }
 
-            const checkboxes = document.querySelectorAll('.item-checkbox:checked');
-            if (checkboxes.length === 0) return alert("Pilih minimal 1 item yang belum lengkap!");
-
-            let itemsToSave = [];
+            let items = [];
             let hasInvalidQty = false;
 
             checkboxes.forEach(cb => {
@@ -2109,46 +2178,118 @@
                     return;
                 }
 
-                itemsToSave.push({
-                    noPR: item.noPR, 
-                    noPO: item.noPO, 
-                    user: item.user, 
-                    vendor: item.vendor,
-                    item: item.item, 
-                    ukuran: item.ukuran, 
-                    qty: inputQty,
-                    tglDatang: tglDatang, 
-                    tglKirim: item.tglKirim || "-", 
-                    noDO: item.noDO || "-", 
-                    noReceive: noReceive
-                });
+                items.push({ index, item, qty: inputQty });
             });
 
             if (hasInvalidQty) {
-                return alert("Jumlah Qty Diterima tidak valid (minimal 1 dan tidak boleh melebihi Sisa)!");
+                alert("Jumlah Qty tidak valid (minimal 1 dan tidak boleh melebihi Sisa)!");
+                return null;
             }
-
-            if (itemsToSave.length === 0) {
-                return alert("Tidak ada item yang perlu disimpan.");
+            if (items.length === 0) {
+                alert("Tidak ada item yang perlu disimpan.");
+                return null;
             }
+            return items;
+        }
 
-            const btnSimpan = document.getElementById('btnSimpan');
+        function simpanBarangDatang() {
+            const tglDatang = document.getElementById('inputTglDatang').value;
+            if (!tglDatang) return alert("Pilih Tanggal Datang!");
+            const noDO = document.getElementById('inputNoDO').value.trim() || "-";
+
+            const checked = collectCheckedItems();
+            if (!checked) return;
+
+            const payload = {
+                action: "barang_datang",
+                mode: "barang_datang",
+                items: checked.map(({ item, qty }) => ({
+                    noPR: item.noPR,
+                    noPO: item.noPO,
+                    user: item.user,
+                    vendor: item.vendor,
+                    item: item.item,
+                    ukuran: item.ukuran,
+                    qty: qty,
+                    tglDatang: tglDatang,
+                    tglKirim: item.tglKirim || "-",
+                    noDO: noDO,
+                    noReceive: ""
+                }))
+            };
+
+            const btnSimpan = document.getElementById('btnSimpanDatang');
             btnSimpan.disabled = true;
             btnSimpan.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i>Menyimpan...`;
 
-            fetch(API_URL, { method: 'POST', body: JSON.stringify(itemsToSave) })
+            fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
                 .then(() => {
-                    alert(`Berhasil disimpan! No Receive: ${noReceive}`);
+                    alert(`Barang datang berhasil disimpan (No DO: ${noDO}).`);
                     closeInputModal();
                     fetchSheetData();
                 })
                 .catch(err => {
                     console.error(err);
-                    alert("Gagal menyimpan data.");
+                    alert("Gagal menyimpan barang datang.");
                 })
                 .finally(() => {
                     btnSimpan.disabled = false;
-                    btnSimpan.innerHTML = `<i class="fa-solid fa-save mr-2"></i>Simpan Receive ke Sheet Barang Datang`;
+                    btnSimpan.innerHTML = `<i class="fa-solid fa-truck-ramp-box mr-2"></i>Simpan Barang Datang`;
+                });
+        }
+
+        function simpanReceive() {
+            const tglReceive = document.getElementById('inputTglReceive').value;
+            if (!tglReceive) return alert("Pilih Tanggal Receive!");
+
+            let noReceive = document.getElementById('inputNoReceive').value.trim();
+            if (!noReceive) {
+                const stamp = tglReceive.replace(/-/g, '').slice(2);
+                const rand = String(Math.floor(100 + Math.random() * 900));
+                noReceive = `RCV/${stamp}/${rand}`;
+            }
+
+            const checked = collectCheckedItems();
+            if (!checked) return;
+
+            const payload = {
+                action: "receive",
+                mode: "receive",
+                noReceive: noReceive,
+                tglReceive: tglReceive,
+                items: checked.map(({ item, qty }) => ({
+                    noPR: item.noPR,
+                    noPO: item.noPO,
+                    user: item.user,
+                    vendor: item.vendor,
+                    item: item.item,
+                    ukuran: item.ukuran,
+                    qty: qty,
+                    tglDatang: item.tglDatang || tglReceive,
+                    tglReceive: tglReceive,
+                    tglKirim: item.tglKirim || "-",
+                    noDO: item.noDO || "-",
+                    noReceive: noReceive
+                }))
+            };
+
+            const btnSimpan = document.getElementById('btnSimpanReceive');
+            btnSimpan.disabled = true;
+            btnSimpan.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i>Menyimpan...`;
+
+            fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+                .then(() => {
+                    alert(`Receive berhasil disimpan! No Receive: ${noReceive}`);
+                    closeInputModal();
+                    fetchSheetData();
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Gagal menyimpan receive.");
+                })
+                .finally(() => {
+                    btnSimpan.disabled = false;
+                    btnSimpan.innerHTML = `<i class="fa-solid fa-receipt mr-2"></i>Simpan Receive (RCV)`;
                 });
         }
 
