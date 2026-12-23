@@ -1908,7 +1908,8 @@
                 allPoItems.forEach(item => {
                     const orderedQty = parseFloat(item.qty) || 0;
                     const statusClass = classifyStatus(getStatusData(item));
-                    const isAlreadyClosedInPO = (statusClass === 'RECEIVED' || item.tglDatang === "SUDAH DATANG");
+                    const isReceivedStatus = (statusClass === 'RECEIVED');
+                    const isAlreadyClosedInPO = (isReceivedStatus || item.tglDatang === "SUDAH DATANG");
 
                     const alreadyReceivedQty = Array.isArray(receivedHistory)
                         ? receivedHistory
@@ -1921,7 +1922,10 @@
                         : 0;
 
                     let remainingQty = isAlreadyClosedInPO ? 0 : Math.max(0, orderedQty - alreadyReceivedQty);
-                    let isComplete = (remainingQty <= 0);
+                    if (!isAlreadyClosedInPO && remainingQty <= 0) {
+                        remainingQty = orderedQty;
+                    }
+                    let isComplete = isAlreadyClosedInPO;
 
                     if (!isComplete) {
                         hasIncompleteItems = true;
@@ -1965,9 +1969,14 @@
                                 <span class="bg-slate-100 text-slate-500 px-2.5 py-1 rounded-md text-xs font-bold">0 Pcs</span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                                    <i class="fa-solid fa-check"></i> Sudah Lengkap
-                                </span>
+                                <div class="flex flex-col items-center gap-1.5">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                                        <i class="fa-solid fa-check"></i> Sudah Lengkap
+                                    </span>
+                                    <button type="button" onclick="forceReceiveItem(${index})" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline">
+                                        Receive Ulang
+                                    </button>
+                                </div>
                             </td>
                         `;
                     } else {
@@ -1977,7 +1986,7 @@
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-semibold text-slate-800">${escapeHtml(item.item)}</div>
-                                <div class="text-xs text-slate-500">Ukuran: <span class="font-bold text-slate-700">${escapeHtml(item.ukuran || '-')}</span></div>
+                                <div class="text-xs text-slate-500">Ukuran: <span class="font-bold text-slate-700">${escapeHtml(item.ukuran || '-')}</span>${item.noReceive && item.noReceive !== '-' ? ` · Status: <span class="font-mono text-blue-700">${escapeHtml(item.noReceive)}</span>` : ''}</div>
                             </td>
                             <td class="py-3.5 px-4 text-center text-slate-500 font-medium">${item.orderedQty} Pcs</td>
                             <td class="py-3.5 px-4 text-center">
@@ -2009,6 +2018,43 @@
                 btnCari.disabled = false;
                 btnCari.innerHTML = `Cari`;
             }
+        }
+
+        function forceReceiveItem(index) {
+            const item = selectedPOItems[index];
+            if (!item) return;
+            item.isComplete = false;
+            item.remainingQty = item.orderedQty > 0 ? item.orderedQty : 1;
+
+            const tbody = document.getElementById('poItemsBody');
+            const tr = tbody.children[index];
+            if (!tr) return;
+
+            tr.className = "hover:bg-slate-50 transition";
+            tr.innerHTML = `
+                <td class="py-3.5 px-4 text-center">
+                    <input type="checkbox" class="item-checkbox w-4 h-4 accent-indigo-600 cursor-pointer" data-index="${index}" checked onchange="toggleQtyInput(${index}, this.checked)">
+                </td>
+                <td class="py-3.5 px-4">
+                    <div class="font-semibold text-slate-800">${escapeHtml(item.item)}</div>
+                    <div class="text-xs text-slate-500">Ukuran: <span class="font-bold text-slate-700">${escapeHtml(item.ukuran || '-')}</span></div>
+                </td>
+                <td class="py-3.5 px-4 text-center text-slate-500 font-medium">${item.orderedQty} Pcs</td>
+                <td class="py-3.5 px-4 text-center">
+                    <span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md text-xs font-bold">${item.remainingQty} Pcs</span>
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <input type="number" id="qtyInput_${index}" value="${item.remainingQty}" min="1" max="${item.remainingQty}" 
+                            oninput="validateQtyInput(this, ${item.remainingQty})"
+                            class="w-20 p-2 text-center font-bold text-indigo-700 bg-indigo-50/50 border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        <span class="text-xs text-slate-500 font-semibold">Pcs</span>
+                    </div>
+                </td>
+            `;
+
+            document.getElementById('checkAll')?.classList.remove('hidden');
+            document.getElementById('receiveInputContainer').classList.remove('hidden');
         }
 
         function toggleQtyInput(index, isChecked) {
