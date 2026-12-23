@@ -670,8 +670,8 @@
                 <div id="poCompleteBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3 text-emerald-800">
                     <i class="fa-solid fa-circle-check text-2xl text-emerald-600"></i>
                     <div>
-                        <h4 class="font-bold text-sm">Semua Item pada PO Ini Sudah Lengkap!</h4>
-                        <p class="text-xs text-emerald-700 mt-0.5">Klik "Receive Ulang" pada baris item jika ingin mengoreksi atau mencatat ulang.</p>
+                        <h4 class="font-bold text-sm" id="poCompleteTitle">Semua Item pada PO Ini Sudah Lengkap!</h4>
+                        <p class="text-xs text-emerald-700 mt-0.5" id="poCompleteDesc">Klik "Input Ulang" pada baris item jika ingin mengoreksi atau mencatat ulang.</p>
                     </div>
                 </div>
 
@@ -692,7 +692,7 @@
                     </div>
                 </div>
 
-                <!-- FORM MODE 1: INPUT BARANG DATANG (TANPA NO RECEIVE) -->
+                <!-- FORM MODE 1: INPUT BARANG DATANG -->
                 <div id="barangDatangFormContainer" class="hidden bg-white p-4 sm:p-5 rounded-xl border border-indigo-200 shadow-sm space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -709,12 +709,12 @@
                     </button>
                 </div>
 
-                <!-- FORM MODE 2: INPUT RECEIVE (KHUSUS NO RCV) -->
+                <!-- FORM MODE 2: INPUT RECEIVE -->
                 <div id="receiveInputContainer" class="hidden bg-white p-4 sm:p-5 rounded-xl border border-emerald-200 shadow-sm space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-2">No Receive / Receipt</label>
-                            <input type="text" id="inputNoReceive" placeholder="Contoh: RCV/26/12/001 (kosongkan utk auto)" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+                            <input type="text" id="inputNoReceive" placeholder="Contoh: HO/IN/00575 (kosongkan utk auto)" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Receive</label>
@@ -1929,18 +1929,19 @@
                 btnReceive.className = "py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5";
                 btnDatang.className = "py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
                 titleEl.innerHTML = `<i class="fa-solid fa-receipt text-emerald-600 mr-2"></i>Input Receive (RCV)`;
-                subEl.innerText = "Catat nomor Receive / Receipt & selesaikan penerimaan PO";
+                subEl.innerText = "Catat nomor Receive / Receipt ke sheet Receipt";
             } else {
                 btnDatang.className = "py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5";
                 btnReceive.className = "py-2 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
                 titleEl.innerHTML = `<i class="fa-solid fa-truck-ramp-box text-indigo-600 mr-2"></i>Input Barang Datang`;
-                subEl.innerText = "Catat kedatangan fisik & No DO tanpa menutup Receive";
+                subEl.innerText = "Catat kedatangan fisik & No DO ke sheet Barang datang";
             }
 
             if (selectedPOItems.length > 0) {
-                const hasIncomplete = selectedPOItems.some(i => !i.isComplete);
-                formDatang.classList.toggle('hidden', currentInputMode !== 'barang_datang' || !hasIncomplete);
-                formReceive.classList.toggle('hidden', currentInputMode !== 'receive' || !hasIncomplete);
+                const query = document.getElementById('searchPOModal').value.trim().toUpperCase();
+                if (query) {
+                    searchPO();
+                }
             } else {
                 formDatang.classList.add('hidden');
                 formReceive.classList.add('hidden');
@@ -2003,8 +2004,11 @@
                             .reduce((sum, bd) => sum + (parseFloat(bd.qty) || 0), 0)
                         : 0;
 
-                    const remainingQty = isAlreadyClosedInPO ? 0 : Math.max(0, orderedQty - alreadyReceivedQty);
-                    const isComplete = isAlreadyClosedInPO || (orderedQty > 0 && alreadyReceivedQty >= orderedQty);
+                    const isBarangDatangComplete = isAlreadyClosedInPO || (orderedQty > 0 && alreadyReceivedQty >= orderedQty);
+                    const isComplete = (currentInputMode === 'receive') ? isReceivedStatus : isBarangDatangComplete;
+                    const remainingQty = isComplete
+                        ? 0
+                        : (currentInputMode === 'receive' ? orderedQty : Math.max(0, orderedQty - alreadyReceivedQty));
 
                     if (!isComplete) {
                         hasIncompleteItems = true;
@@ -2042,7 +2046,7 @@
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-semibold text-slate-600">${escapeHtml(item.item)}</div>
-                                <div class="text-xs text-slate-400">Ukuran: <span class="font-bold text-slate-500">${escapeHtml(item.ukuran || '-')}</span> · Terdata: <span class="font-semibold text-emerald-700">${item.alreadyReceivedQty} Pcs</span>${item.noReceive && item.noReceive !== '-' ? ` · Receive: <span class="font-mono text-emerald-700">${escapeHtml(item.noReceive)}</span>` : ''}</div>
+                                <div class="text-xs text-slate-400">Ukuran: <span class="font-bold text-slate-500">${escapeHtml(item.ukuran || '-')}</span> · Terdata: <span class="font-semibold text-emerald-700">${item.alreadyReceivedQty} Pcs</span>${item.noReceive && item.noReceive !== '-' ? ` · Status: <span class="font-mono text-emerald-700">${escapeHtml(item.noReceive)}</span>` : ''}</div>
                             </td>
                             <td class="py-3.5 px-4 text-center text-slate-500 font-medium">${item.orderedQty} Pcs</td>
                             <td class="py-3.5 px-4 text-center">
@@ -2054,19 +2058,23 @@
                                         <i class="fa-solid fa-check"></i> Sudah Lengkap
                                     </span>
                                     <button type="button" onclick="forceReceiveItem(${index})" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline">
-                                        Receive Ulang
+                                        Input Ulang
                                     </button>
                                 </div>
                             </td>
                         `;
                     } else {
+                        const infoDatang = currentInputMode === 'receive' && item.alreadyReceivedQty >= item.orderedQty && item.orderedQty > 0
+                            ? ` · <span class="text-emerald-700 font-semibold">Datang Lengkap (${item.alreadyReceivedQty} Pcs) — Siap Receive</span>`
+                            : (item.alreadyReceivedQty > 0 ? ` · Sudah datang: <span class="font-semibold text-emerald-700">${item.alreadyReceivedQty} Pcs</span>` : '');
+
                         tr.innerHTML = `
                             <td class="py-3.5 px-4 text-center">
                                 <input type="checkbox" class="item-checkbox w-4 h-4 accent-indigo-600 cursor-pointer" data-index="${index}" checked onchange="toggleQtyInput(${index}, this.checked)">
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-semibold text-slate-800">${escapeHtml(item.item)}</div>
-                                <div class="text-xs text-slate-500">Ukuran: <span class="font-bold text-slate-700">${escapeHtml(item.ukuran || '-')}</span>${item.alreadyReceivedQty > 0 ? ` · Sudah datang: <span class="font-semibold text-emerald-700">${item.alreadyReceivedQty} Pcs</span>` : ''}${item.noReceive && item.noReceive !== '-' ? ` · Status: <span class="font-mono text-blue-700">${escapeHtml(item.noReceive)}</span>` : ''}</div>
+                                <div class="text-xs text-slate-500">Ukuran: <span class="font-bold text-slate-700">${escapeHtml(item.ukuran || '-')}</span>${infoDatang}${item.noReceive && item.noReceive !== '-' ? ` · Status: <span class="font-mono text-blue-700">${escapeHtml(item.noReceive)}</span>` : ''}</div>
                             </td>
                             <td class="py-3.5 px-4 text-center text-slate-500 font-medium">${item.orderedQty} Pcs</td>
                             <td class="py-3.5 px-4 text-center">
@@ -2088,8 +2096,12 @@
                 document.getElementById('poItemsContainer').classList.remove('hidden');
 
                 if (hasIncompleteItems) {
-                    switchInputMode(currentInputMode);
+                    document.getElementById('barangDatangFormContainer').classList.toggle('hidden', currentInputMode !== 'barang_datang');
+                    document.getElementById('receiveInputContainer').classList.toggle('hidden', currentInputMode !== 'receive');
                 } else {
+                    document.getElementById('poCompleteTitle').innerText = currentInputMode === 'receive'
+                        ? "Semua Item pada PO Ini Sudah CLOSE RECEIVED!"
+                        : "Semua Item pada PO Ini Sudah Lengkap di Barang Datang!";
                     document.getElementById('poCompleteBanner').classList.remove('hidden');
                     document.getElementById('barangDatangFormContainer').classList.add('hidden');
                     document.getElementById('receiveInputContainer').classList.add('hidden');
@@ -2136,7 +2148,8 @@
 
             document.getElementById('poCompleteBanner')?.classList.add('hidden');
             document.getElementById('checkAll')?.classList.remove('hidden');
-            switchInputMode(currentInputMode);
+            document.getElementById('barangDatangFormContainer').classList.toggle('hidden', currentInputMode !== 'barang_datang');
+            document.getElementById('receiveInputContainer').classList.toggle('hidden', currentInputMode !== 'receive');
         }
 
         function toggleQtyInput(index, isChecked) {
@@ -2198,7 +2211,7 @@
             return items;
         }
 
-        function simpanBarangDatang() {
+        async function simpanBarangDatang() {
             const tglDatang = document.getElementById('inputTglDatang').value;
             if (!tglDatang) return alert("Pilih Tanggal Datang!");
             const noDO = document.getElementById('inputNoDO').value.trim() || "-";
@@ -2213,6 +2226,7 @@
                     noPR: item.noPR,
                     noPO: item.noPO,
                     user: item.user,
+                    departemen: item.user,
                     vendor: item.vendor,
                     item: item.item,
                     ukuran: item.ukuran,
@@ -2228,23 +2242,25 @@
             btnSimpan.disabled = true;
             btnSimpan.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i>Menyimpan...`;
 
-            fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
-                .then(() => {
-                    alert(`Barang datang berhasil disimpan (No DO: ${noDO}).`);
-                    closeInputModal();
-                    fetchSheetData();
-                })
-                .catch(err => {
-                    console.error(err);
-                    alert("Gagal menyimpan barang datang.");
-                })
-                .finally(() => {
-                    btnSimpan.disabled = false;
-                    btnSimpan.innerHTML = `<i class="fa-solid fa-truck-ramp-box mr-2"></i>Simpan Barang Datang`;
-                });
+            try {
+                const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+                const result = await res.json();
+                if (!result.success && result.status !== "success") {
+                    throw new Error(result.message || "Gagal menyimpan barang datang");
+                }
+                alert(`Barang datang berhasil disimpan ke sheet Barang datang (No DO: ${noDO}).`);
+                closeInputModal();
+                fetchSheetData();
+            } catch (err) {
+                console.error(err);
+                alert("Gagal menyimpan barang datang: " + err.message);
+            } finally {
+                btnSimpan.disabled = false;
+                btnSimpan.innerHTML = `<i class="fa-solid fa-truck-ramp-box mr-2"></i>Simpan Barang Datang`;
+            }
         }
 
-        function simpanReceive() {
+        async function simpanReceive() {
             const tglReceive = document.getElementById('inputTglReceive').value;
             if (!tglReceive) return alert("Pilih Tanggal Receive!");
 
@@ -2267,6 +2283,7 @@
                     noPR: item.noPR,
                     noPO: item.noPO,
                     user: item.user,
+                    departemen: item.user,
                     vendor: item.vendor,
                     item: item.item,
                     ukuran: item.ukuran,
@@ -2283,20 +2300,22 @@
             btnSimpan.disabled = true;
             btnSimpan.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i>Menyimpan...`;
 
-            fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
-                .then(() => {
-                    alert(`Receive berhasil disimpan! No Receive: ${noReceive}`);
-                    closeInputModal();
-                    fetchSheetData();
-                })
-                .catch(err => {
-                    console.error(err);
-                    alert("Gagal menyimpan receive.");
-                })
-                .finally(() => {
-                    btnSimpan.disabled = false;
-                    btnSimpan.innerHTML = `<i class="fa-solid fa-receipt mr-2"></i>Simpan Receive (RCV)`;
-                });
+            try {
+                const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+                const result = await res.json();
+                if (!result.success && result.status !== "success") {
+                    throw new Error(result.message || "Gagal menyimpan receive");
+                }
+                alert(`Receive berhasil disimpan ke sheet Receipt! No Receive: ${noReceive}`);
+                closeInputModal();
+                fetchSheetData();
+            } catch (err) {
+                console.error(err);
+                alert("Gagal menyimpan receive: " + err.message);
+            } finally {
+                btnSimpan.disabled = false;
+                btnSimpan.innerHTML = `<i class="fa-solid fa-receipt mr-2"></i>Simpan Receive (RCV)`;
+            }
         }
 
         // ========================================================
